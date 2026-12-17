@@ -1,10 +1,10 @@
-// Theme-System: Akzentfarbe per CSS-Variable, live umschaltbar.
-// Auswahl landet in localStorage (sofort beim Start, auch offline)
-// und zusätzlich im Supabase-Profil.
+// Theme-System: Akzentfarbe per CSS-Variable, live umschaltbar,
+// plus Hell-/Dunkelmodus. Auswahl landet in localStorage (sofort beim
+// Start, auch offline) und zusätzlich im Profil.
 import { state, setProfil } from './state.js';
 
 export const ACCENTS = [
-  { name: 'Acid-Lime', hex: '#C8FF00' },
+  { name: 'Acid-Lime', hex: '#C6FF00' },
   { name: 'Elektro-Orange', hex: '#FF5C00' },
   { name: 'Cyan', hex: '#00E5FF' },
   { name: 'Hot-Pink', hex: '#FF2E88' },
@@ -13,7 +13,21 @@ export const ACCENTS = [
 
 export const DEFAULT_ACCENT = ACCENTS[0].hex;
 const STORAGE_KEY = 'fc_accent';
+const MODE_KEY = 'fc_mode';
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+// ---------- Hell-/Dunkelmodus ----------
+export function applyMode(mode) {
+  if (mode !== 'light') mode = 'dark';
+  document.documentElement.dataset.theme = mode;
+  localStorage.setItem(MODE_KEY, mode);
+  // Statusleisten-Farbe (iOS/Android) mitziehen
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', mode === 'light' ? '#F4F4F1' : '#090A0B');
+  document.querySelectorAll('#mode-picker .tab').forEach((b) =>
+    b.classList.toggle('active', b.dataset.mode === mode)
+  );
+}
 
 // Lesbare Textfarbe auf der Akzentfläche (YIQ-Luminanz)
 function kontrastFarbe(hex) {
@@ -73,6 +87,13 @@ export function initTheme() {
     setAccent(e.target.value);   // erst beim Bestätigen speichern
   });
 
-  // Sofort beim Start anwenden – noch bevor Login/Profil geladen sind
+  // Hell/Dunkel umschalten
+  document.getElementById('mode-picker').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mode]');
+    if (btn) applyMode(btn.dataset.mode);
+  });
+
+  // Sofort beim Start anwenden
+  applyMode(localStorage.getItem(MODE_KEY) || 'dark');
   applyAccent(localStorage.getItem(STORAGE_KEY) || DEFAULT_ACCENT);
 }

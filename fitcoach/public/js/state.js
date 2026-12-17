@@ -137,12 +137,25 @@ export function showView(name) {
 
 // ---------- UI-Helfer ----------
 let toastTimer;
-export function toast(msg) {
+// toast('Text') oder toast('Text', { label: 'Rückgängig', onClick: fn })
+export function toast(msg, aktion = null) {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  if (aktion && aktion.label && typeof aktion.onClick === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = aktion.label;
+    btn.addEventListener('click', () => {
+      el.hidden = true;
+      aktion.onClick();
+    });
+    el.append(' ', btn);
+  }
   el.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2800);
+  // Mit Aktion länger stehen lassen, damit "Rückgängig" erreichbar bleibt
+  toastTimer = setTimeout(() => { el.hidden = true; }, aktion ? 6000 : 2800);
 }
 
 // Dezentes haptisches Feedback, wo der Browser es unterstützt (Android).

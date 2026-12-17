@@ -40,6 +40,7 @@ onViewShow('profile', () => {
   document.getElementById('profile-zielgewicht').textContent = p.zielgewicht_kg ?? '–';
 });
 document.getElementById('profile-edit').addEventListener('click', () => showView('onboarding'));
+document.getElementById('profile-avatar').addEventListener('click', () => showView('profile'));
 
 // ---------- Module initialisieren ----------
 // Schutzwand: Wenn ein Modul beim Start crasht, blockiert es nicht die

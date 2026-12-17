@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0A0A0A">
+  <meta name="theme-color" content="#090A0B">
   <!-- iOS: als echte App im Vollbild laufen, wenn zum Homescreen hinzugefügt -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,9 +13,6 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -28,6 +25,8 @@
     <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 5h-7M10 5H3M21 12h-9M8 12H3M21 19h-5M12 19H3"/><path d="M14 3v4M8 10v4M16 17v4"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-3.9 3.6-6 8-6s8 2.1 8 6"/></symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
     <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3.2l5.3 5.8a7 7 0 1 1-10.6 0Z"/></symbol>
     <symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M12 9V3m0 0L9 6m3-3 3 3"/><path d="M5 18a7 7 0 0 1 14 0"/><path d="M3 21h18"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4"/></symbol>
@@ -46,12 +45,12 @@
     <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9Z"/></symbol>
   </svg>
 
-  <!-- ============ START / VERBINDUNG ============ -->
+  <!-- ============ START ============ -->
   <section id="view-auth" class="view" hidden>
     <div class="auth-wrap">
       <div class="logo-ring"><svg class="icon xl"><use href="#i-dumbbell"/></svg></div>
       <h1 class="app-title">FitCoach</h1>
-      <p class="app-subtitle">Dein Coach für Abnehmen & Muskelaufbau · <strong data-version></strong></p>
+      <p class="app-subtitle">Dein Coach für Abnehmen &amp; Muskelaufbau · <strong data-version></strong></p>
       <div class="glass card stack center-text">
         <div class="loader" id="auth-loader"></div>
         <p id="auth-message" class="hint">Wird gestartet …</p>
@@ -143,87 +142,104 @@
     </form>
   </section>
 
-  <!-- ============ DASHBOARD / TRACKER ============ -->
+  <!-- ============ HEUTE ============ -->
   <section id="view-tracker" class="view" hidden>
     <header class="page-head row">
       <div>
         <p class="eyebrow" id="tracker-date-long">–</p>
         <h2 id="tracker-date-label">Moin!</h2>
       </div>
-      <div class="date-nav">
-        <button class="btn icon" id="date-prev" aria-label="Vorheriger Tag"><svg class="icon"><use href="#i-chev-left"/></svg></button>
-        <button class="btn icon" id="date-next" aria-label="Nächster Tag"><svg class="icon"><use href="#i-chev-right"/></svg></button>
-      </div>
+      <button class="avatar" id="profile-avatar" aria-label="Profil öffnen">
+        <svg class="icon"><use href="#i-user"/></svg>
+      </button>
     </header>
 
-    <div class="glass card goal-strip" id="goal-card" hidden>
-      <div class="goal-strip-head">
-        <div>
-          <small class="muted" id="goal-label">Ziel</small>
-          <h3 id="goal-title">–</h3>
-        </div>
-        <div class="goal-countdown">
-          <span class="big" id="goal-weeks">–</span>
-          <small class="muted">Wochen</small>
-        </div>
-      </div>
-      <div class="bar"><div class="bar-fill goal" id="goal-bar"></div></div>
-      <small class="muted" id="goal-sub">–</small>
-      <small id="goal-plan" hidden>–</small>
-    </div>
+    <!-- Wochenleiste: Tag antippen = Tag ansehen -->
+    <div class="week-strip" id="week-strip" role="tablist" aria-label="Tag auswählen"></div>
 
-    <div class="glass card center stack">
-      <div class="ring-wrap">
-        <svg viewBox="0 0 120 120" class="ring" id="kcal-ring" aria-label="Kalorien-Fortschritt">
-          <circle cx="60" cy="60" r="52" class="ring-bg"/>
-          <circle cx="60" cy="60" r="52" class="ring-fg" id="kcal-ring-fg"/>
-        </svg>
-        <div class="ring-center">
-          <span class="big" id="kcal-rest">–</span>
-          <small id="kcal-rest-label">kcal übrig</small>
+    <!-- Hero: übrige kcal, Ring, Protein, Aktion -->
+    <div class="glass card hero stack">
+      <div class="hero-top">
+        <div class="hero-left">
+          <small class="muted" id="kcal-rest-label">Übrig heute</small>
+          <span class="hero-big" id="kcal-rest">–</span>
+          <small class="muted"><span id="kcal-eaten">0</span> / <span id="kcal-goal">0</span> kcal verzehrt</small>
+          <small class="muted" id="kcal-reserve-note" hidden></small>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120" class="ring" id="kcal-ring" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="ring-bg"/>
+            <circle cx="60" cy="60" r="52" class="ring-fg" id="kcal-ring-fg"/>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-pct" id="ring-pct">0 %</span>
+            <small>verzehrt</small>
+          </div>
         </div>
       </div>
-      <div class="kcal-row">
-        <div><small>Gegessen</small><strong id="kcal-eaten">0</strong></div>
-        <div><small>Ziel</small><strong id="kcal-goal">0</strong></div>
-        <div><small>Training</small><strong id="kcal-burned">0</strong></div>
+
+      <div class="macro">
+        <div class="macro-head main"><span>Protein</span><span id="macro-p-label">0/0 g</span></div>
+        <div class="bar"><div class="bar-fill p" id="macro-p-bar"></div></div>
       </div>
-      <div class="macros">
+      <div class="macro-duo">
         <div class="macro">
-          <div class="macro-head"><span>Protein</span><span id="macro-p-label">0/0 g</span></div>
-          <div class="bar"><div class="bar-fill p" id="macro-p-bar"></div></div>
-        </div>
-        <div class="macro">
-          <div class="macro-head"><span>Carbs</span><span id="macro-c-label">0/0 g</span></div>
-          <div class="bar"><div class="bar-fill c" id="macro-c-bar"></div></div>
+          <div class="macro-head"><span>Kohlenhydrate</span><span id="macro-c-label">0/0 g</span></div>
+          <div class="bar thin"><div class="bar-fill c" id="macro-c-bar"></div></div>
         </div>
         <div class="macro">
           <div class="macro-head"><span>Fett</span><span id="macro-f-label">0/0 g</span></div>
-          <div class="bar"><div class="bar-fill f" id="macro-f-bar"></div></div>
+          <div class="bar thin"><div class="bar-fill f" id="macro-f-bar"></div></div>
         </div>
       </div>
+
+      <button class="btn primary full big-btn" id="add-food-quick">+ Essen eintragen</button>
       <p class="muted center-text" id="tages-tipp" hidden></p>
     </div>
 
-    <button class="btn primary full big-btn" id="add-food-quick">+ Essen eintragen</button>
+    <!-- Coach: eine passende nächste Mahlzeit -->
+    <div class="glass card stack coach-card" id="coach-card" hidden>
+      <div class="coach-label"><svg class="icon sm"><use href="#i-sparkle"/></svg> Coach</div>
+      <p id="coach-text">–</p>
+      <div class="row gap2" id="coach-card-actions">
+        <button class="btn half" id="coach-next">Andere Idee</button>
+        <button class="btn coach half" id="coach-add">Eintragen</button>
+      </div>
+      <button class="btn ghost small full" id="coach-btn">Mehr Ideen vom KI-Coach</button>
+    </div>
 
-    <button class="btn full" id="coach-btn">
-      <svg class="icon"><use href="#i-sparkle"/></svg> Coach: Was soll ich heute noch essen?
+    <!-- Soforthilfe -->
+    <button class="glass craving-btn" id="craving-btn">
+      <svg class="icon coach-ink"><use href="#i-cookie"/></svg>
+      <span>Lust auf Süßes?</span>
+      <svg class="icon sm"><use href="#i-chev-right"/></svg>
     </button>
 
-    <!-- Wasser -->
-    <div class="glass card">
-      <div class="row">
-        <div>
-          <h3><svg class="icon"><use href="#i-droplet"/></svg> Wasser</h3>
-          <p class="muted"><span id="water-current">0</span> / <span id="water-goal">2500</span> ml</p>
+    <!-- Kacheln: Wasser, Schritte, Training, Schlaf -->
+    <div class="tile-grid">
+      <div class="glass tile">
+        <div class="tile-head water-ink"><svg class="icon sm"><use href="#i-droplet"/></svg><span>Wasser</span></div>
+        <strong class="tile-value"><span id="water-current">0</span> / <span id="water-goal">2500</span> ml</strong>
+        <div class="water-seg" aria-hidden="true">
+          <div class="bar water-bar"><div class="bar-fill w" id="water-bar"></div></div>
         </div>
         <div class="water-btns">
           <button class="btn small" data-water="250">+250</button>
           <button class="btn small" data-water="500">+500</button>
         </div>
       </div>
-      <div class="bar water-bar"><div class="bar-fill w" id="water-bar"></div></div>
+      <div class="glass tile">
+        <div class="tile-head"><svg class="icon sm"><use href="#i-steps"/></svg><span>Schritte</span></div>
+        <span class="tile-empty">Noch nicht erfasst</span>
+      </div>
+      <div class="glass tile">
+        <div class="tile-head"><svg class="icon sm"><use href="#i-dumbbell"/></svg><span>Training</span></div>
+        <strong class="tile-value" id="tile-training">Noch nicht erfasst</strong>
+      </div>
+      <div class="glass tile">
+        <div class="tile-head"><svg class="icon sm"><use href="#i-moon"/></svg><span>Schlaf</span></div>
+        <span class="tile-empty">Noch nicht erfasst</span>
+      </div>
     </div>
 
     <!-- Mahlzeiten -->
@@ -234,7 +250,7 @@
   <section id="view-scan" class="view" hidden>
     <header class="page-head">
       <h2>KI-Foto-Scan</h2>
-      <p class="muted">Fotografiere dein Gericht – die KI schätzt Kalorien & Makros</p>
+      <p class="muted">Fotografiere dein Gericht – die KI schätzt Kalorien &amp; Makros</p>
     </header>
 
     <div class="glass card stack" id="scan-start">
@@ -243,7 +259,7 @@
         <svg class="icon xl"><use href="#i-camera"/></svg>
         <span>Foto aufnehmen oder hochladen</span>
       </label>
-      <p class="hint center-text">Funktioniert nur online · große Fotos werden automatisch verkleinert</p>
+      <p class="hint center-text">Funktioniert nur online · große Fotos werden automatisch verkleinert · das Foto geht zur Analyse an die KI</p>
     </div>
 
     <div class="glass card stack" id="scan-loading" hidden>
@@ -286,21 +302,76 @@
     </div>
   </section>
 
-  <!-- ============ FORTSCHRITT ============ -->
+  <!-- ============ VERLAUF ============ -->
   <section id="view-progress" class="view" hidden>
     <header class="page-head">
-      <h2>Fortschritt</h2>
-      <p class="muted">Dranbleiben zahlt sich aus</p>
+      <h2>Verlauf</h2>
+      <p class="muted" id="progress-sub">Dranbleiben zahlt sich aus</p>
     </header>
+
+    <!-- Ziel-Karte (aus "Heute" hierher gezogen: die lange Prognose wohnt im Verlauf) -->
+    <div class="glass card goal-strip" id="goal-card" hidden>
+      <div class="goal-strip-head">
+        <div>
+          <small class="muted" id="goal-label">Ziel</small>
+          <h3 id="goal-title">–</h3>
+        </div>
+        <div class="goal-countdown">
+          <span class="big" id="goal-weeks">–</span>
+          <small class="muted">Wochen</small>
+        </div>
+      </div>
+      <div class="bar"><div class="bar-fill goal" id="goal-bar"></div></div>
+      <small class="muted" id="goal-sub">–</small>
+      <small id="goal-plan" hidden>–</small>
+    </div>
+
+    <!-- Nächste Etappe: der kleinste nächste Schritt -->
+    <div class="glass card stack" id="etappe-card" hidden>
+      <p class="eyebrow">Nächste Etappe</p>
+      <div class="row">
+        <span class="big" id="etappe-gewicht">–</span>
+        <span class="pill" id="etappe-rest">–</span>
+      </div>
+      <div class="bar"><div class="bar-fill goal" id="etappe-bar"></div></div>
+      <p class="muted" id="weight-forecast" hidden></p>
+    </div>
 
     <div class="glass card stack">
       <div class="row">
-        <h3>Gewichtsverlauf</h3>
-        <button class="btn small" id="weight-add">+ Wiegen</button>
+        <h3>Gewicht</h3>
+        <div class="range-toggle" id="chart-range">
+          <button class="range-btn" data-range="7">7 T</button>
+          <button class="range-btn active" data-range="30">30 T</button>
+          <button class="range-btn" data-range="90">90 T</button>
+          <button class="range-btn" data-range="ziel">Ziel</button>
+        </div>
       </div>
-      <svg id="weight-chart" viewBox="0 0 320 160" class="chart" aria-label="Gewichtsverlauf"></svg>
-      <p class="muted" id="weight-forecast" hidden></p>
-      <p class="muted center-text" id="weight-empty" hidden>Noch keine Einträge – wiege dich 1× pro Woche.</p>
+      <svg id="weight-chart" viewBox="0 0 320 170" class="chart" aria-label="Gewichtsverlauf"></svg>
+      <div class="legend">
+        <span><span class="leg-dot"></span>Messung</span>
+        <span><span class="leg-line"></span>7-Tage-Mittel</span>
+        <span><span class="leg-dash"></span>Plan</span>
+      </div>
+      <div class="row wrap" id="plan-status-row" hidden>
+        <span class="pill" id="plan-status">–</span>
+        <small class="muted" id="track-days">–</small>
+      </div>
+      <p class="muted center-text" id="weight-empty" hidden>Noch keine Einträge – wiege dich 1× pro Woche, am besten morgens.</p>
+      <button class="btn full" id="weight-add">+ Wiegen</button>
+    </div>
+
+    <div class="glass card stack">
+      <h3>Körpermaße</h3>
+      <div class="measure-row">
+        <span>Gewicht</span>
+        <span class="measure-val"><strong id="measure-weight">–</strong> <small class="muted" id="measure-weight-delta"></small></span>
+      </div>
+      <div class="measure-row">
+        <span>Bauchumfang</span>
+        <span class="measure-val"><strong id="measure-bauch">–</strong> <small class="muted" id="measure-bauch-delta"></small></span>
+      </div>
+      <p class="hint">Bauchumfang trägst du beim Wiegen mit ein – optional, aber ehrlicher als die Waage allein.</p>
     </div>
 
     <div class="glass card stack">
@@ -312,6 +383,7 @@
         <div><span class="big" id="week-weight-diff">–</span><small>kg Δ Woche</small></div>
       </div>
       <p class="muted" id="week-summary"></p>
+      <p class="muted" id="week-insight" hidden></p>
     </div>
 
     <div class="glass card stack">
@@ -320,7 +392,7 @@
         <label class="btn small" for="progress-photo-input">+ Foto</label>
         <input type="file" id="progress-photo-input" accept="image/*" hidden>
       </div>
-      <p class="hint">Privat gespeichert – nur du siehst deine Fotos.</p>
+      <p class="hint">Privat – deine Fotos bleiben nur auf diesem Gerät.</p>
       <div class="photo-grid" id="photo-grid"></div>
     </div>
   </section>
@@ -356,8 +428,12 @@
     </div>
 
     <div class="glass card stack">
-      <h3>Akzentfarbe</h3>
-      <p class="hint">Wird sofort übernommen und gespeichert.</p>
+      <h3>Darstellung</h3>
+      <div class="tabs" id="mode-picker">
+        <button type="button" class="tab active" data-mode="dark">Dunkel</button>
+        <button type="button" class="tab" data-mode="light">Hell</button>
+      </div>
+      <p class="hint">Akzentfarbe – wird sofort übernommen und gespeichert.</p>
       <div class="accent-picker" id="accent-picker"></div>
     </div>
 
@@ -381,9 +457,25 @@
     </div>
 
   </section>
-  <dialog id="food-modal" class="glass modal">
+
+  <!-- ============ ESSEN EINTRAGEN (Bottom Sheet) ============ -->
+  <dialog id="food-modal" class="glass modal sheet">
     <form id="food-form" class="stack" method="dialog">
-      <h3 id="food-modal-title">Essen eintragen</h3>
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="row">
+        <h3 id="food-modal-title">Essen eintragen</h3>
+        <button type="button" class="btn icon ghost" id="food-cancel" aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="method-row">
+        <button type="button" class="method" id="food-method-photo">
+          <svg class="icon"><use href="#i-camera"/></svg><span>Foto</span>
+        </button>
+        <button type="button" class="method" id="food-mic">
+          <svg class="icon"><use href="#i-mic"/></svg><span>Sprache</span>
+        </button>
+      </div>
+
       <label>Mahlzeit
         <select id="food-mahlzeit">
           <option value="fruehstueck">Frühstück</option>
@@ -392,24 +484,21 @@
           <option value="snack">Snack</option>
         </select>
       </label>
+
       <div class="tabs">
-        <button type="button" id="food-tab-manual" class="tab active">Manuell</button>
-        <button type="button" id="food-tab-favs" class="tab">Favoriten</button>
         <button type="button" id="food-tab-recent" class="tab">Zuletzt</button>
+        <button type="button" id="food-tab-favs" class="tab">Favoriten</button>
+        <button type="button" id="food-tab-manual" class="tab active">Manuell</button>
       </div>
+
       <div id="food-manual" class="stack">
         <label>Gericht – tippen oder diktieren
-          <div class="input-row">
-            <input type="text" id="food-name" required placeholder="z. B. Hähnchenbrust, Döner, Magerquark …" autocomplete="off">
-            <button type="button" class="mic-btn" id="food-mic" aria-label="Per Sprache eingeben">
-              <svg class="icon"><use href="#i-mic"/></svg>
-            </button>
-          </div>
+          <input type="text" id="food-name" required placeholder="z. B. Hähnchenbrust, Döner, Magerquark …" autocomplete="off">
         </label>
         <!-- Treffer aus der eingebauten Lebensmittel-Datenbank (offline, ohne KI) -->
         <div id="food-suggest" class="suggest" hidden></div>
         <button type="button" class="btn full" id="food-ki">
-          <svg class="icon"><use href="#i-sparkle"/></svg> Kalorien & Makros per KI schätzen
+          <svg class="icon"><use href="#i-sparkle"/></svg> Kalorien &amp; Makros per KI schätzen
         </button>
         <div class="grid-2">
           <label>Kalorien (kcal)
@@ -418,31 +507,59 @@
           <label>Menge (g)
             <input type="number" id="food-menge" min="0" max="5000" inputmode="numeric">
           </label>
-          <label>Protein (g)
-            <input type="number" id="food-protein" min="0" max="500" value="0" inputmode="numeric">
-          </label>
-          <label>Carbs (g)
-            <input type="number" id="food-carbs" min="0" max="500" value="0" inputmode="numeric">
-          </label>
-          <label>Fett (g)
-            <input type="number" id="food-fett" min="0" max="500" value="0" inputmode="numeric">
-          </label>
-          <label class="check-label">
-            <input type="checkbox" id="food-fav"> Als Favorit speichern
-          </label>
         </div>
+        <details class="more" id="food-details">
+          <summary>Makros &amp; Details</summary>
+          <div class="grid-2 details-body">
+            <label>Protein (g)
+              <input type="number" id="food-protein" min="0" max="500" value="0" inputmode="numeric">
+            </label>
+            <label>Carbs (g)
+              <input type="number" id="food-carbs" min="0" max="500" value="0" inputmode="numeric">
+            </label>
+            <label>Fett (g)
+              <input type="number" id="food-fett" min="0" max="500" value="0" inputmode="numeric">
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="food-fav"> Als Favorit speichern
+            </label>
+          </div>
+        </details>
         <p class="hint" id="food-fit" hidden></p>
       </div>
       <div id="food-favs" class="stack" hidden></div>
       <div id="food-recent" class="stack" hidden></div>
-      <div class="row gap">
-        <button type="button" class="btn ghost" id="food-cancel">Abbrechen</button>
-        <button type="submit" class="btn primary" id="food-submit">Speichern</button>
-      </div>
+      <button type="submit" class="btn primary full big-btn" id="food-submit">Speichern</button>
     </form>
   </dialog>
 
-  <!-- ============ COACH: ESSENS-VORSCHLÄGE (Modal) ============ -->
+  <!-- ============ SOFORTHILFE ============ -->
+  <dialog id="craving-modal" class="glass modal sheet">
+    <div class="stack">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="row">
+        <h3>Worauf hast du Lust?</h3>
+        <button type="button" class="btn icon ghost" id="craving-close" aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="muted" id="craving-budget">–</p>
+      <div class="chip-row" id="craving-chips">
+        <button type="button" class="chip active" data-cat="suess">Süß</button>
+        <button type="button" class="chip" data-cat="herzhaft">Herzhaft</button>
+        <button type="button" class="chip" data-cat="hunger">Großer Hunger</button>
+        <button type="button" class="chip" data-cat="langeweile">Langeweile</button>
+      </div>
+      <div class="stack" id="craving-list"></div>
+      <div class="reserve-box stack">
+        <label class="check-label">
+          <input type="checkbox" id="craving-reserve"> 200 kcal für den Abend reservieren
+        </label>
+        <p class="hint">Geplant ist nicht gegessen – es zählt erst, wenn du es einträgst.</p>
+      </div>
+      <p class="hint center-text">Kein Verbot, keine Schuld – es geht nur um dein Budget.</p>
+    </div>
+  </dialog>
+
+  <!-- ============ KI-COACH (Modal) ============ -->
   <dialog id="coach-modal" class="glass modal">
     <div class="stack">
       <div class="row">
@@ -472,6 +589,9 @@
       <label>Gewicht (kg)
         <input type="number" id="weight-input" min="30" max="350" step="0.1" required inputmode="decimal">
       </label>
+      <label>Bauchumfang (cm) – optional
+        <input type="number" id="weight-bauch" min="40" max="250" step="0.5" inputmode="decimal" placeholder="z. B. 96">
+      </label>
       <div class="row gap">
         <button type="button" class="btn ghost" id="weight-cancel">Abbrechen</button>
         <button type="submit" class="btn primary">Speichern</button>
@@ -482,14 +602,14 @@
   <!-- ============ NAVIGATION ============ -->
   <nav id="bottom-nav" hidden>
     <button data-view="tracker" class="nav-btn active"><svg class="icon"><use href="#i-home"/></svg><small>Heute</small></button>
-    <button data-view="progress" class="nav-btn"><svg class="icon"><use href="#i-chart"/></svg><small>Fortschritt</small></button>
+    <button data-view="progress" class="nav-btn"><svg class="icon"><use href="#i-chart"/></svg><small>Verlauf</small></button>
     <button data-view="scan" class="nav-btn nav-scan" aria-label="Gericht scannen"><svg class="icon"><use href="#i-scan"/></svg></button>
     <button data-view="workout" class="nav-btn"><svg class="icon"><use href="#i-dumbbell"/></svg><small>Training</small></button>
     <button data-view="profile" class="nav-btn"><svg class="icon"><use href="#i-sliders"/></svg><small>Profil</small></button>
   </nav>
 
   <div id="toast" hidden></div>
-  <div id="offline-banner" hidden>Offline – Einträge werden synchronisiert, sobald du online bist</div>
+  <div id="offline-banner" hidden>Offline – manuelle Einträge funktionieren weiter, KI braucht Internet</div>
 
   <script type="module" src="/js/app.js"></script>
 </body>

@@ -140,7 +140,7 @@ function aktualisiereWerte() {
       fit.textContent = `Passt ins Tagesziel – danach noch ${Math.round(restNach)} kcal übrig.`;
       fit.style.color = 'var(--text-muted)';
     } else {
-      fit.textContent = `Achtung: Damit wärst du ${Math.abs(Math.round(restNach))} kcal über deinem Tagesziel.`;
+      fit.textContent = `Damit wärst du ${Math.abs(Math.round(restNach))} kcal über deinem Tagesziel.`;
       fit.style.color = 'var(--danger)';
     }
   }
@@ -149,7 +149,7 @@ function aktualisiereWerte() {
 async function speichereScan() {
   const prozent = Number(document.getElementById('scan-portion').value) / 100;
 
-  db.insert('food_entries', {
+  const neu = db.insert('food_entries', {
     datum: todayISO(),
     mahlzeit: document.getElementById('scan-mahlzeit').value,
     name: basis.gericht,
@@ -158,12 +158,13 @@ async function speichereScan() {
     protein_g: Math.round(basis.protein_g * prozent),
     carbs_g: Math.round(basis.carbs_g * prozent),
     fett_g: Math.round(basis.fett_g * prozent),
+    geschaetzt: true,
     quelle: 'ki_scan',
     ki_details: basis,
   });
 
   haptik();
-  eintragsToast(basis.gericht, Math.round(basis.protein_g * prozent));
+  eintragsToast(basis.gericht, Math.round(basis.protein_g * prozent), neu.id);
   zeigeSchritt('start');
   document.getElementById('scan-file').value = '';
   state.date = todayISO();
