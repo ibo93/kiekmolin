@@ -33488,6 +33488,9 @@ async function _slotEinerKarte(rid, infoEl) {
             html = '<span class="material-symbols-outlined" style="font-size:14px;color:var(--text-secondary);">schedule</span>'
                  + '<span style="color:var(--ink-strong);font-weight:600;">' + freeSlots.length + ' Uhrzeiten wählbar</span>'
                  + '<span style="color:var(--text-secondary);">· Nächste: <strong style="color:var(--ink-strong);">' + freeSlots[0].time + '</strong></span>';
+        } else if (freeSlots.length === 0 && slots && (slots.grund === 'vorbei' || slots.grund === 'zu')) {
+            html = '<span class="material-symbols-outlined" style="font-size:14px;color:var(--text-secondary);">schedule</span>'
+                 + '<span style="color:var(--text-secondary);font-weight:600;">' + heuteNichtFreiText(slots) + '</span>';
         } else if (freeSlots.length === 0) {
             html = '<span class="material-symbols-outlined" style="font-size:14px;color:#ef4444;">event_busy</span>'
                  + '<span style="color:#ef4444;font-weight:600;">Heute ausgebucht</span>';
@@ -35050,7 +35053,17 @@ async function getTableAvailabilityByTime(restaurantId) {
 
     // Alle Zeitslots des Restaurants -- fuer heute.
     var allTimes = generateReservationSlots(restaurantId, today);
-    if (!allTimes || allTimes.length === 0) return [];
+    // LEER HEISST NICHT VOLL (23.12.2026, Ibo: "warum ist bei Greetsieler
+    // Boerse ausgebucht"). Gemessen um 22:34: 15 Tische, 0 Reservierungen,
+    // 0 Sperrungen -- trotzdem "Heute ausgebucht", weil alle Uhrzeiten schon
+    // vorbei waren. Darum haengt an einer leeren Liste jetzt der Grund:
+    // 'zu' (heute keine Zeiten), 'vorbei' (alle vergangen), 'voll' (gesperrt).
+    function leerWeil(grund) { var l = []; l.grund = grund; return l; }
+    if (!allTimes || allTimes.length === 0) return leerWeil('zu');
+    if (!allTimes.some(function (t) {
+        var p = t.split(':');
+        return +p[0] > currentHour || (+p[0] === currentHour && +p[1] > currentMin);
+    })) return leerWeil('vorbei');
 
     // NICHTS ERFINDEN (07.10.2026).
     //
@@ -35084,7 +35097,7 @@ async function getTableAvailabilityByTime(restaurantId) {
     var fullDayBlock = existing.some(function(r) {
         return r.status === 'blocked' && !r.table_id && r.reservation_time && r.reservation_time.substring(0,5) === '00:00';
     });
-    if (fullDayBlock) return [];
+    if (fullDayBlock) return leerWeil('voll');
 
     // Gesperrte Slots
     var blockedSlots = existing.filter(function(r) {
@@ -35108,7 +35121,7 @@ async function getTableAvailabilityByTime(restaurantId) {
     });
 
     // Verfügbarkeit berechnen
-    return allTimes.map(function(t) {
+    var ergebnis = allTimes.map(function(t) {
         if (blockedSlots.indexOf(t) !== -1) return null;
 
         // Vergangene Zeiten filtern
@@ -35126,6 +35139,16 @@ async function getTableAvailabilityByTime(restaurantId) {
 
         return { time: t, free: free, total: maxTables, booked: bookingsAtTime };
     }).filter(function(s) { return s !== null; });
+    if (!ergebnis.length) ergebnis.grund = 'voll';   // es gaebe noch Zeiten, alle gesperrt
+    return ergebnis;
+}
+// Was der Gast liest, wenn heute nichts frei ist. "Ausgebucht" nur, wenn
+// wirklich voll oder gesperrt -- sonst wirkt ein leeres Haus wie ein volles.
+function heuteNichtFreiText(slots) {
+    var g = slots && slots.grund;
+    if (g === 'vorbei') return 'Heute keine Reservierung mehr möglich';
+    if (g === 'zu') return 'Heute keine Reservierungen';
+    return 'Heute ausgebucht';
 }
 
 function subtractMinutes(timeStr, mins) {
@@ -54236,8 +54259,8 @@ async function handleAsyncTableQuery() {
         response += '<div><strong style="font-size:14px;">' + r.name + '</strong>';
         response += '<div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">' + cuisineLabel + ' · ' + (r.city || '') + ' · ' + stars + '</div></div>';
         var freeSlots = slots.filter(function(s) { return s.free === null || s.free > 0; });
-        var slotColor = _ungeprueft ? 'var(--text-secondary)' : freeSlots.length > 3 ? '#22c55e' : (freeSlots.length > 0 ? '#f59e0b' : '#ef4444');
-        var slotText = _ungeprueft ? 'Gerade nicht prüfbar' : freeSlots.length > 0 ? freeSlots.length + ' Uhrzeiten frei' : 'Ausgebucht';
+        var slotColor = _ungeprueft ? 'var(--text-secondary)' : freeSlots.length > 3 ? '#22c55e' : (freeSlots.length > 0 ? '#f59e0b' : (slots.grund === 'vorbei' || slots.grund === 'zu') ? 'var(--text-secondary)' : '#ef4444');
+        var slotText = _ungeprueft ? 'Gerade nicht prüfbar' : freeSlots.length > 0 ? freeSlots.length + ' Uhrzeiten frei' : heuteNichtFreiText(slots);
         response += '<div style="font-size:12px;font-weight:700;color:' + slotColor + ';">' + slotText + '</div>';
         response += '</div>';
 
