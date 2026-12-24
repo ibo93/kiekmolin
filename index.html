@@ -16631,80 +16631,190 @@ function ladeStandZeigen(schluessel) {
 <body>
 
 <!-- ==================== START-INTRO ====================
-     08.10.2026 -- Ibo: "ich will genau das haben, das andere geht dann weg".
-     Sein Video (Kiek-mol-in_App-Start v5): das goldene i, "Kiek", Flug durch
-     das i ins Gruen. Ersetzt den alten Splash (Partikel, Ringe, Ladebalken).
-     - 1:1 (Ibo: "warum hat das so einen Rahmen -- einfach 1 zu 1"): randlos,
-       ohne Maske, ohne Verkleinern. Zwei Fassungen, beide aus seinem Video:
-         hoch 1080x2340 -- Original, oben/unten aus dem Hintergrund seines
-                           ersten Bildes verlaengert (lange Handys: kein Balken)
-         quer 2560x1440 -- Original in voller Hoehe, links/rechts ebenso
-       Gewaehlt wird beim Start nach der Lage des Geraets. Beim Flug durch das
-       i (ab 1,28 s) waechst das Video, bis das Original den ganzen Schirm
-       fuellt -- wie im Original, ohne Kante am Rand.
-     - Ohne Ton (Browser spielen ohnehin nur stumm von selbst ab): je ~170 KB
-       webm statt 4,4 MB; mp4 nur fuer alte Safaris.
-     - Kein Haengen: blockiertes Abspielen (Stromsparmodus), Fehler, kein Netz
-       oder ein Video, das nach 1,5 s nicht losgelaufen ist -> sofort weiter.
-       Spaetestens nach 4,5 s ist es in jedem Fall weg.
-     - Einmal pro Sitzung; "Bewegung reduzieren" -> gar nicht. -->
+     24.12.2026 -- Ibo: "den Anfang Animation noch besser machen", dann "Intro
+     bauen ist gut". Der goldene Punkt faellt herein, prallt ab, wird zum i von
+     "Kiek mol in" -- und beim Flug hinein zum Guckloch, hinter dem die App
+     schon steht. Loest das Video v5 ab (harte Kanten beim Flug am PC, am Ende
+     nur eine gruene Flaeche, je Geraet 100-210 KB).
+     - Gezeichnet statt Video: scharf auf jedem Schirm, nichts zu laden.
+     - Laeuft im eigenen Prozess (Worker + OffscreenCanvas): die Seite ist beim
+       Start mit Laden beschaeftigt, das Intro soll dabei nicht ruckeln. Aeltere
+       Geraete zeichnen auf der Seite selbst.
+     - Der Flug beginnt erst, wenn die App dahinter geladen ist.
+     - Kein Haengen: kein Bild nach 1,5 s -> weiter. Nach 4,5 s in jedem Fall weg.
+     - Einmal pro Sitzung; "Bewegung reduzieren" -> gar nicht.
+     Messen: werkzeug/start-intro-messen.js -->
 <div id="splashScreen" aria-hidden="true">
     <style>
-        /* Grund = gemessene Farbe im Video -- sichtbar nur bis das erste Bild da ist. */
-        #splashScreen { position: fixed; inset: 0; z-index: 999999; overflow: hidden; background: radial-gradient(ellipse 80% 75% at 50% 50%, #114936 0%, #114936 45%, #0e3d2c 80%, #0b3124 100%); transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1); }
+        #splashScreen { position: fixed; inset: 0; z-index: 999999; overflow: hidden; background: #003d33; transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1); }
+        #splashScreen.flug { background: none; }
         #splashScreen.weg { opacity: 0; pointer-events: none; }
-        #splashVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; transition: transform 0.4s cubic-bezier(0.55, 0, 0.75, 0.3); }
+        #splashBild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     </style>
-    <video id="splashVideo" muted playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
+    <canvas id="splashBild"></canvas>
 </div>
 <script>
+// Zeichnet EIN Bild des Intros zur Zeit t (Sekunden). Muss fuer sich allein
+// stehen: der Quelltext wird so in den Worker gegeben.
+function kiekIntroBau() {
+    // Buchstaben des Logos als Umriss (kein Nachladen einer Schrift noetig).
+    var GLYPH = {"K":"M360 337V615Q406 698 450 768Q494 838 547 909Q600 979 668 1062L1033 1490H1406L777 762L752 771ZM135 0V1490H440V1083L434 703L440 554V0ZM1061 0 619 672 812 900 1422 0Z","e":"M633 -22Q462 -22 338 48Q214 118 148 247Q81 376 81 553Q81 726 147 856Q213 986 334 1059Q455 1132 618 1132Q728 1132 823 1097Q918 1062 990 992Q1062 921 1102 815Q1143 709 1143 565V481H204V669H996L856 619Q856 706 830 771Q803 835 751 871Q698 906 620 906Q543 906 489 870Q434 834 406 772Q378 711 378 632V499Q378 402 410 336Q443 270 502 237Q560 204 638 204Q691 204 734 219Q777 234 807 263Q838 293 854 336L1126 285Q1099 193 1032 124Q965 54 864 16Q764 -22 633 -22Z","k":"M400 327V688H445L811 1118H1158L675 557H604ZM128 0V1490H428V0ZM826 0 490 490 691 703 1179 0Z","sm":"M138 0V1118H382L392 849H373Q397 949 448 1012Q498 1075 566 1105Q633 1136 707 1136Q828 1136 903 1060Q977 984 1008 836H977Q1000 936 1055 1003Q1111 1069 1188 1103Q1264 1136 1351 1136Q1452 1136 1532 1092Q1612 1048 1659 963Q1706 879 1706 754V0H1446V714Q1446 818 1389 866Q1332 914 1252 914Q1190 914 1144 887Q1098 860 1073 813Q1049 765 1049 702V0H795V726Q795 811 742 863Q689 914 606 914Q549 914 502 888Q454 862 426 811Q398 760 398 685V0Z","so":"M623 -23Q460 -23 340 50Q220 122 155 252Q89 381 89 553Q89 727 155 858Q220 988 340 1060Q460 1132 623 1132Q787 1132 907 1060Q1027 988 1092 858Q1158 727 1158 553Q1158 381 1092 252Q1027 122 907 50Q787 -23 623 -23ZM623 188Q714 188 774 237Q835 286 864 369Q894 452 894 554Q894 657 864 740Q835 823 774 872Q714 921 623 921Q532 921 473 872Q413 823 383 740Q354 658 354 554Q354 452 383 369Q413 286 473 237Q532 188 623 188Z","sl":"M398 1490V0H138V1490Z","si":"M138 0V1118H398V0ZM268 1276Q206 1276 161 1318Q117 1360 117 1418Q117 1478 161 1520Q206 1561 268 1561Q331 1561 375 1520Q420 1478 420 1419Q420 1360 375 1318Q331 1276 268 1276Z","sn":"M398 655V0H138V1118H384L388 842H367Q414 987 505 1059Q596 1132 733 1132Q848 1132 934 1083Q1020 1034 1068 940Q1115 846 1115 711V0H855V671Q855 783 797 847Q739 911 637 911Q568 911 514 881Q460 851 429 794Q398 736 398 655Z"};
+    var P = {}, K; for (K in GLYPH) P[K] = new Path2D(GLYPH[K]);
+    var GOLD = '#fed65b', WEISS = '#ffffff', R = 164, STAMM = 1118, PUNKT = 1418, MITTE = 415;
+    function kl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+    function ph(t, a, d) { return kl((t - a) / d); }
+    function aus3(p) { return 1 - Math.pow(1 - p, 3); }
+    function aus5(p) { return 1 - Math.pow(1 - p, 5); }
+    function einAus(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function feder(p, s) { s = s || 1.25; var q = p - 1; return 1 + (s + 1) * q * q * q + s * q * q; }
+    function nachschwingen(t, a, staerke, tempo) { var d = t - a; return d < 0 ? 0 : staerke * Math.exp(-d * 9) * Math.sin(d * (tempo || 26)); }
+    return function (c, W, H, t, o) {
+        var ENDE = (o && o.ende) || 1.62, DAUER = 0.72;
+        var s = Math.min(W * 0.66, 460) / 3745, grundY = H / 2 + 560 * s, x0 = W / 2 - MITTE * s;
+
+        // ---- Der Punkt: faellt, prallt ab, landet auf dem i ----
+        var FALL = 0.30, FLUG = 0.50, LAND = FALL + FLUG;
+        var stamm = 0, py, sx = 1, sy = 1, p;
+        var oben = (grundY / s) + 400;
+        if (t < FALL) {
+            p = t / FALL; py = oben + (R - oben) * p * p; sy = 1 + 0.55 * p; sx = 1 / Math.sqrt(sy);
+        } else if (t < LAND) {
+            p = (t - FALL) / FLUG; py = R + (PUNKT - R) * p + 4 * 820 * p * (1 - p);
+            var q = ph(t, FALL, 0.07), v = Math.abs(1 - 1.7 * p);
+            sy = (0.55 + 0.45 * q) + 0.16 * v * q; sx = 1 / Math.sqrt(sy);
+        } else { py = PUNKT; }
+        if (t >= FALL) { p = ph(t, FALL, 0.27); stamm = (1 - (1 - p) * (1 - p)); }
+        var stauch = nachschwingen(t, LAND, -0.10, 24);
+        if (t >= LAND) { py = PUNKT + STAMM * stauch; sy = 1 + nachschwingen(t, LAND, -0.34, 28); sx = 1 / Math.sqrt(sy); }
+        // Ausholen vor dem Flug: der Punkt duckt sich, dann geht es hinein
+        var duck = Math.sin(Math.PI * ph(t, ENDE - 0.17, 0.26)); if (t > LAND) { py -= 55 * duck; sy *= 1 - 0.16 * duck; sx *= 1 + 0.09 * duck; }
+
+        // ---- Kamera: Flug durch den Punkt ----
+        var f = ph(t, ENDE, DAUER), zoom = 1, kx = 0, ky = 0, dx = x0, dy = grundY - py * s;
+        var ziel = Math.sqrt(W * W + H * H) / 2 / (R * s) * 1.35;
+        if (f > 0) { var e = Math.pow(f, 1.55); zoom = Math.exp(Math.log(ziel) * e); var m = einAus(kl(f / 0.62)); kx = (W / 2 - dx) * m; ky = (H / 2 - dy) * m; }
+
+        // ---- Grund mit weichem Licht, das dem Punkt folgt ----
+        c.save();
+        c.fillStyle = '#003d33'; c.fillRect(0, 0, W, H);
+        var lr = Math.max(W, H) * 0.62, lx = dx + kx + (W / 2 - dx) * 0.35, ly = dy + ky + (H / 2 - dy) * 0.45;
+        var g = c.createRadialGradient(lx, ly, 0, lx, ly, lr); g.addColorStop(0, 'rgba(22,104,84,0.85)'); g.addColorStop(1, 'rgba(0,37,30,0)');
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+        g = c.createLinearGradient(0, H * 0.55, 0, H); g.addColorStop(0, 'rgba(0,37,30,0)'); g.addColorStop(1, 'rgba(0,37,30,0.55)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+        // Welt: Schrift-Einheiten, y nach oben, Nullpunkt = Fuss des i
+        c.translate(dx + kx, dy + ky); c.scale(zoom, zoom); c.translate(-dx, -dy);
+        c.translate(x0, grundY); c.scale(s, -s);
+
+        function buchstabe(name, x, y, k) { c.save(); c.translate(x, y); c.scale(k || 1, k || 1); c.fill(P[name]); c.restore(); }
+        // Welle am Boden, wo der Punkt aufprallt
+        var w = ph(t, FALL, 0.42);
+        if (w > 0 && w < 1) { c.save(); c.scale(1, 0.26); c.beginPath(); c.arc(0, 0, 120 + 1150 * aus3(w), 0, 7); c.lineWidth = 70 * (1 - w); c.strokeStyle = 'rgba(254,214,91,' + (0.55 * (1 - w)).toFixed(3) + ')'; c.stroke(); c.restore(); }
+
+        // K, e, k kommen hinter dem i hervor
+        var ruck = 1 + stauch * 0.35;
+        c.fillStyle = WEISS;
+        c.save(); c.beginPath(); c.rect(-6000, -400, 6000 - 150, 3000); c.clip();
+        p = ph(t, 0.52, 0.50); if (p > 0) buchstabe('K', -1592 + 1500 * (1 - feder(p)), 0); c.restore();
+        c.save(); c.beginPath(); c.rect(150, -400, 9000, 3000); c.clip();
+        p = ph(t, 0.55, 0.50); if (p > 0) { buchstabe('e', 84 - 2350 * (1 - feder(p, 1.1)), 0);
+        buchstabe('k', 1109 - 2350 * (1 - feder(p, 1.1)) + 90 * Math.sin(Math.PI * p), 0); } c.restore();
+
+        // Der Stamm des i
+        if (stamm > 0) { var h = STAMM * stamm * (1 + stauch); c.fillStyle = GOLD; var b = 150 / Math.sqrt(1 + stauch); c.fillRect(-b, 0, 2 * b, h); }
+
+        // "mol in" steigt aus der Zeile auf
+        var zk = 0.40, zeile = [['m', 0], ['o', 1844], ['l', 3091], ['i', 4143], ['n', 4679]], zb = 5932 * zk, zx = MITTE - zb / 2, zy = -860;
+        c.save(); c.beginPath(); c.rect(-6000, zy - 40, 14000, 700); c.clip();
+        zeile.forEach(function (z, i) { var q = ph(t, 0.86 + i * 0.035, 0.42); if (q <= 0) return; c.fillStyle = i > 2 ? GOLD : WEISS; buchstabe('s' + z[0], zx + z[1] * zk, zy - 760 * (1 - aus5(q)), zk); });
+        c.restore();
+
+        // Der Punkt -- beim Flug wird er zum Fenster
+        c.save(); c.translate(0, py); c.scale(sx, sy); c.fillStyle = GOLD; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill(); c.restore();
+        c.restore();
+        if (f > 0) {
+            var auf = aus3(kl((f - 0.20) / 0.62)), rand = R * s * zoom, loch = rand * (0.93 * auf);
+            if (loch > 0.5) {
+                c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(dx + kx, dy + ky, loch, 0, 7); c.fill(); c.restore();
+                var schleier = 0.75 * (1 - einAus(kl((f - 0.25) / 0.7)));
+                if (schleier > 0.004) { c.save(); c.globalCompositeOperation = 'destination-over'; c.fillStyle = 'rgba(0,37,30,' + schleier.toFixed(3) + ')'; c.fillRect(0, 0, W, H); c.restore(); }
+            }
+        }
+        return f >= 1;
+    };
+}
+// Taktgeber, laeuft im Worker ODER auf der Seite. Ein Aussetzer verlangsamt
+// hoechstens kurz (dt gedeckelt) -- er laesst nie Teile ueberspringen.
+function kiekIntroLauf(bild, W, H, dichte, melde) {
+    var zeichne = kiekIntroBau(), c = bild.getContext('2d'), t = 0, zuletzt = 0, ende = 1e9, erst = true, halt = false;
+    bild.width = Math.round(W * dichte); bild.height = Math.round(H * dichte);
+    function takt(jetzt) {
+        if (halt) return;
+        if (zuletzt) t += Math.min(0.034, Math.max(0, (jetzt - zuletzt) / 1000));
+        zuletzt = jetzt;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, bild.width, bild.height); c.setTransform(dichte, 0, 0, dichte, 0, 0);
+        var fertig = zeichne(c, W, H, t, { ende: ende });
+        if (erst) { erst = false; melde('da'); }
+        if (fertig) { melde('fertig'); return; }
+        requestAnimationFrame(takt);
+    }
+    requestAnimationFrame(takt);
+    return function (was) { if (was === 'los') { if (ende > 1e8) ende = Math.max(1.62, t + 0.17); } else halt = true; };
+}
 (function () {
-    var s = document.getElementById('splashScreen'), v = document.getElementById('splashVideo');
-    var fertig = false, geladen = document.readyState === 'complete', videoAus = false;
+    var s = document.getElementById('splashScreen'), b = document.getElementById('splashBild');
+    var fertig = false, los = false, da = false, sag = null, arbeiter = null;
     function weiter(sofort) {
         if (fertig || !s) return;
         fertig = true;
-        try { if (v) v.pause(); } catch (e) {}
-        function raus() { if (s.parentNode) s.parentNode.removeChild(s); if (typeof showOnboarding === 'function') showOnboarding(); }
+        function raus() {
+            try { if (arbeiter) arbeiter.terminate(); else if (sag) sag('halt'); } catch (e) {}
+            if (s.parentNode) s.parentNode.removeChild(s);
+            if (typeof showOnboarding === 'function') showOnboarding();
+        }
         if (sofort) { raus(); return; }
         s.classList.add('weg');
         setTimeout(raus, 440);
     }
     window.hideSplash = function () { weiter(false); };
-    function vielleicht() { if (videoAus && geladen) weiter(false); }
     // Einmal pro Sitzung; wer "Bewegung reduzieren" eingestellt hat, bekommt es nicht.
     var gesehen = false, ruhig = false;
     try { gesehen = !!sessionStorage.getItem('kmi_splash_seen'); sessionStorage.setItem('kmi_splash_seen', '1'); } catch (e) {}
     try { ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    if (gesehen || ruhig || !v) { weiter(true); return; }
-    // Hoch oder quer -- erst jetzt laden (wer es nicht sieht, laedt nichts).
-    var quer = false, webm = '';
-    try { quer = window.matchMedia('(orientation: landscape)').matches; } catch (e) {}
-    try { webm = v.canPlayType('video/webm; codecs="vp9"'); } catch (e) {}
-    v.src = '/intro/kiek-start-v5-' + (quer ? 'quer' : 'hoch') + (webm ? '.webm' : '.mp4');
-    window.addEventListener('load', function () { geladen = true; vielleicht(); });
-    // Flug durch das i: bildgenau (nicht 'timeupdate', das kommt nur alle ~250 ms)
-    // so weit vergroessern, dass das Original (hoch 1080x1920 in 1080x2340,
-    // quer 810x1440 in 2560x1440) den ganzen Schirm deckt.
-    function takt() {
-        if (fertig) return;
-        if (v.currentTime > 1.28 && !s.classList.contains('flug')) {
-            var W = window.innerWidth, H = window.innerHeight;
-            var bw = quer ? 2560 : 1080, bh = quer ? 1440 : 2340, ow = quer ? 810 : 1080, oh = quer ? 1440 : 1920;
-            var c = Math.max(W / bw, H / bh), k = Math.max(W / (ow * c), H / (oh * c)) * 1.02;
-            v.style.transform = 'scale(' + k.toFixed(3) + ')';
-            s.classList.add('flug');
-        }
-        if (!v.ended) requestAnimationFrame(takt);
+    if (gesehen || ruhig || !b || !b.getContext) { weiter(true); return; }
+    function hoere(was) {
+        if (was === 'da') da = true;
+        else if (was === 'fertig') weiter(true);   // das Guckloch deckt den ganzen Schirm -- nichts mehr auszublenden
+        else if (was === 'fehler') weiter(false);
     }
-    v.addEventListener('playing', function () { requestAnimationFrame(takt); });
-    v.addEventListener('ended', function () { videoAus = true; vielleicht(); });
-    // Ladefehler (auch kein Netz) -- im Einfang-Modus, falls er an einem Kind ankommt.
-    v.addEventListener('error', function () { videoAus = true; vielleicht(); }, true);
-    try { var spiel = v.play(); if (spiel && spiel.catch) spiel.catch(function () { videoAus = true; vielleicht(); }); } catch (e) { videoAus = true; }
-    // Laeuft nach 1,5 s noch nicht (schlechtes Netz): nicht warten lassen.
-    setTimeout(function () { if (!v.currentTime) { videoAus = true; geladen = true; vielleicht(); } }, 1500);
-    // Sicherheitsnetz, falls 'load' oder 'ended' nie kommen.
+    var W = window.innerWidth, H = window.innerHeight, dichte = Math.min(window.devicePixelRatio || 1, 2);
+    try {
+        if (b.transferControlToOffscreen && window.Worker && window.OffscreenCanvas) {
+            var text = kiekIntroBau.toString() + '\n' + kiekIntroLauf.toString()
+                + '\nvar sag; onmessage = function (e) { var d = e.data; if (d.bild) { try { sag = kiekIntroLauf(d.bild, d.W, d.H, d.dichte, function (w) { postMessage(w); }); } catch (f) { postMessage("fehler"); } } else if (sag) sag(d.was); };';
+            var adresse = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+            arbeiter = new Worker(adresse);
+            arbeiter.onmessage = function (e) { hoere(e.data); };
+            arbeiter.onerror = function () { hoere('fehler'); };
+            var o = b.transferControlToOffscreen();
+            arbeiter.postMessage({ bild: o, W: W, H: H, dichte: dichte }, [o]);
+            sag = function (was) { arbeiter.postMessage({ was: was }); };
+        } else {
+            sag = kiekIntroLauf(b, W, H, dichte, hoere);
+        }
+    } catch (e) { weiter(true); return; }
+    // Die App ist da: hineinfliegen. Erst jetzt wird der Grund durchsichtig --
+    // vorher waere die halb geladene Seite zu sehen.
+    function hinein() {
+        if (los || fertig) return;
+        los = true; s.classList.add('flug'); sag('los');
+    }
+    if (document.readyState === 'complete') hinein(); else window.addEventListener('load', hinein);
+    setTimeout(hinein, 3300);
+    // Kein einziges Bild nach 1,5 s: nicht warten lassen. (Zweimal nachsehen:
+    // die Meldung kann noch in der Schlange stehen.)
+    setTimeout(function () { if (!da) setTimeout(function () { if (!da) weiter(false); }, 60); }, 1500);
+    // Sicherheitsnetz, falls gar nichts mehr kommt.
     setTimeout(function () { weiter(false); }, 4500);
 })();
 </script>
@@ -19753,7 +19863,7 @@ window.addEventListener('load', function () {
 
                 // ===== MONAT WECHSELN =====
                 window.resChangeMonth = function(delta) {
-                    window.resCurrentMonth.setMonth(window.resCurrentMonth.getMonth() + delta);
+                    window.resCurrentMonth.setDate(1); window.resCurrentMonth.setMonth(window.resCurrentMonth.getMonth() + delta);
                     window.resRenderCalendar();
                 };
 
@@ -23024,13 +23134,13 @@ window.addEventListener('load', function () {
                 };
 
                 window.changeFloorplanMonth = function(delta) {
-                    fpCurrentMonth.setMonth(fpCurrentMonth.getMonth() + delta);
+                    fpCurrentMonth.setDate(1); fpCurrentMonth.setMonth(fpCurrentMonth.getMonth() + delta);
                     window.fpCurrentMonth = fpCurrentMonth;
                     renderFloorplanCalendar();
 
                     // SYNC: Hauptkalender Monat auch ändern
                     if (typeof window.resCurrentMonth !== 'undefined') {
-                        window.resCurrentMonth.setMonth(window.resCurrentMonth.getMonth() + delta);
+                        window.resCurrentMonth.setDate(1); window.resCurrentMonth.setMonth(window.resCurrentMonth.getMonth() + delta);
                         if (typeof window.resRenderCalendar === 'function') {
                             window.resRenderCalendar();
                         }
@@ -29152,7 +29262,7 @@ function naechsteOeffnung(restaurant) {
         // Betriebsferien: an diesem Tag zu?
         var ferien = null;
         try { ferien = getVacationInfo(restaurant); } catch (e) {}
-        if (ferien && ferien.active && i === 0) continue;
+        if (ferien && ferien.coversDate(tag.toLocaleDateString('sv-SE'))) continue;
 
         var oh = restaurant.opening_hours;
         var start = '';
@@ -29160,11 +29270,18 @@ function naechsteOeffnung(restaurant) {
         else if (restaurant.opening_time) start = String(restaurant.opening_time).slice(0, 5);
         if (!start) continue;
 
-        var teile = start.split(':');
-        var ziel = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate(),
-                            parseInt(teile[0], 10) || 0, parseInt(teile[1], 10) || 0);
-        // Heute zaehlt nur, wenn die Oeffnung noch bevorsteht.
-        if (ziel <= jetzt) continue;
+        // Auch die zweite Schicht: in der Mittagspause stand "wieder morgen",
+        // obwohl um 17 Uhr geoeffnet wird (24.12.2026).
+        var starts = [start], ziel = null;
+        if (oh && typeof oh === 'object' && oh[TAGE[js] + '_start2']) starts.push(String(oh[TAGE[js] + '_start2']).slice(0, 5));
+        for (var n = 0; n < starts.length && !ziel; n++) {
+            var teile = starts[n].split(':');
+            var z = new Date(tag.getFullYear(), tag.getMonth(), tag.getDate(),
+                             parseInt(teile[0], 10) || 0, parseInt(teile[1], 10) || 0);
+            // Heute zaehlt nur, wenn die Oeffnung noch bevorsteht.
+            if (z > jetzt) { ziel = z; start = starts[n]; }
+        }
+        if (!ziel) continue;
 
         var wann = i === 0 ? 'heute' : (i === 1 ? 'morgen' : LANG[js]);
         return { datum: ziel, text: wann + ' ' + start + ' Uhr' };
@@ -35066,6 +35183,14 @@ async function getTableAvailabilityByTime(restaurantId) {
     // 'zu' (heute keine Zeiten), 'vorbei' (alle vergangen), 'voll' (gesperrt).
     function leerWeil(grund) { var l = []; l.grund = grund; return l; }
     if (!allTimes || allTimes.length === 0) return leerWeil('zu');
+    // Karte und Kiek boten Uhrzeiten an, obwohl Betriebsferien oder
+    // "Ausgebucht" eingetragen waren -- das Formular lehnte dann ab.
+    var _haus = ((typeof APP_DATA !== 'undefined' && APP_DATA && APP_DATA.restaurants) || []).find(function (r) { return r.id === restaurantId; });
+    if (_haus) {
+        var _ferien = getVacationInfo(_haus);
+        if ((_ferien && _ferien.active) || (_haus.features || []).indexOf('no_reservations') >= 0) return leerWeil('zu');
+        if (ausgebuchtAm(_haus, today)) return leerWeil('voll');
+    }
     if (!allTimes.some(function (t) {
         var p = t.split(':');
         return +p[0] > currentHour || (+p[0] === currentHour && +p[1] > currentMin);
@@ -35139,7 +35264,7 @@ async function getTableAvailabilityByTime(restaurantId) {
         var bookingsAtTime = bookedTimes.filter(function(bt) { return bt === t; }).length;
         if (ohneTische) return { time: t, free: null, total: null, booked: bookingsAtTime };
         var maxTables = totalTables - (blockedTablesPerSlot[t] || 0);
-        if (maxTables < 1) maxTables = 1;
+        if (maxTables < 1) return null;   // alle Tische gesperrt: nicht frei
         var free = maxTables - bookingsAtTime;
         if (free < 0) free = 0;
 
@@ -35919,12 +36044,14 @@ async function loadAvailableSlots() {
             var bookingsAtTime = bookedTimes.filter(function(bt) { return bt === t; }).length;
             // Echte Tischanzahl minus gesperrte Tische
             var maxTables = (window._realTableCount || 30) - (blockedTablesPerSlot[t] || 0);
-            if (maxTables < 1) maxTables = 1;
+            // Alle Tische einzeln gesperrt heisst voll -- vorher blieb immer einer "frei".
+            var _alleZu = maxTables < 1;
+            if (_alleZu) maxTables = 1;
             // Online buchbare Tische (vom Wirt festgelegt, allgemein oder fuer
             // eine Sonderzeit): hoechstens so viele -- Gast sieht "noch N Tische".
             var _onlineT = _otRest ? onlineTischeUm(_otRest, date, t) : null;
             if (_onlineT) maxTables = Math.min(maxTables, _onlineT);
-            var available = bookingsAtTime < maxTables;
+            var available = !_alleZu && bookingsAtTime < maxTables;
 
             // Vergangene Zeiten filtern -- die verschwinden ganz. VOLLE
             // Zeiten bleiben dagegen stehen (durchgestrichen, nicht
@@ -35940,7 +36067,7 @@ async function loadAvailableSlots() {
             // Auslastung: 0-1 = ruhig, 2-3 = beliebt, 4 = fast voll
             var demand = bookingsAtTime === 0 ? 'quiet' : bookingsAtTime <= 2 ? 'normal' : bookingsAtTime <= 3 ? 'popular' : 'busy';
             return { time: t, bookings: bookingsAtTime, available: available, demand: demand,
-                     voll: !available, last: Math.min(1, bookingsAtTime / maxTables),
+                     voll: !available, last: _alleZu ? 1 : Math.min(1, bookingsAtTime / maxTables),
                      nochTische: _onlineT ? Math.max(0, maxTables - bookingsAtTime) : null };
         }).filter(function(s) { return s !== null; });
 
@@ -35949,6 +36076,7 @@ async function loadAvailableSlots() {
             var p = t.split(':'), h = parseInt(p[0]), m = parseInt(p[1]);
             return h < currentHour || (h === currentHour && m <= currentMin);
         });
+        window._slotsTagOhneZeiten = allTimes.length === 0;
         renderSlotsWithSuggestions(slotData, date);
     } catch(e) {
         renderFallbackSlots();
@@ -35971,6 +36099,12 @@ function renderSlotsWithSuggestions(slotData, date) {
         // ausser der Tag ist schlicht vorbei, dann waere es gelogen.
         var _vorbei = window._slotsTagVorbei === true;
         window._slotsTagVorbei = false;
+        var _ohneZeiten = window._slotsTagOhneZeiten === true;
+        window._slotsTagOhneZeiten = false;
+        if (_ohneZeiten) {   // zu oder keine Zeiten eingetragen -- nicht "voll"
+            container.innerHTML = '<div style="color:var(--text-secondary);font-size:13px;">An diesem Tag gibt es keine Uhrzeiten für Online-Reservierungen – wähle gern einen anderen Tag.</div>';
+            return;
+        }
         container.innerHTML = _vorbei
             ? '<div style="color:var(--text-secondary);font-size:13px;">Für heute sind keine Uhrzeiten mehr frei – wähle gern einen anderen Tag.</div>'
             : '<div class="kmi-res-ausgebucht" style="color:var(--text-primary);font-size:14px;"><strong>Ausgebucht</strong> – an diesem Tag ist leider alles voll.</div>';
@@ -38072,7 +38206,7 @@ async function loadRestaurantsDash() {
     let todayReservations = 0;
     const today = todayStrLocal();
     if (APP_DATA.reservations) {
-        todayReservations = APP_DATA.reservations.filter(r => r.date === today).length;
+        todayReservations = APP_DATA.reservations.filter(r => r.date === today && ['blocked', 'cancelled', 'rejected'].indexOf(r.status) < 0).length;
     }
 
     // Stats updaten
@@ -40601,7 +40735,8 @@ function updateDashboard() {
                 var TODAY = todayStrLocal();
                 var staleRes = reservations.filter(function(r) {
                     if (r.status !== 'pending' || r.date !== TODAY) return false;
-                    var age = Date.now() - new Date(r.created_at).getTime();
+                    // createdAt: so heisst das Feld in APP_DATA. Mit created_at kam NaN heraus -- die Erinnerung klingelte nie.
+                    var age = Date.now() - new Date(r.createdAt || r.created_at).getTime();
                     return age > 5 * 60 * 1000;
                 });
                 if (staleRes.length > 0) {
@@ -40744,7 +40879,7 @@ async function loadDashboardStats() {
         try {
             // 'guests' ist keine Spalte -- damit kippte die Abfrage mit 400 und
             // die Kacheln "Reservierungen heute"/"Gäste heute" standen auf 0.
-            let _resUrl = `${SUPABASE_URL}/rest/v1/reservations?select=id,party_size&reservation_date=eq.${today}`;
+            let _resUrl = `${SUPABASE_URL}/rest/v1/reservations?select=id,party_size&reservation_date=eq.${today}&status=not.in.(blocked,cancelled)`;
             if (window._gastroOnlyRestaurantId) _resUrl += '&restaurant_id=eq.' + window._gastroOnlyRestaurantId;
             const resResponse = await fetch(_resUrl, {
                 headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken() }
@@ -81631,7 +81766,7 @@ function renderCalendar() {
 }
 
 function changeCalendarMonth(delta) {
-    currentCalendarMonth.setMonth(currentCalendarMonth.getMonth() + delta);
+    currentCalendarMonth.setDate(1); currentCalendarMonth.setMonth(currentCalendarMonth.getMonth() + delta);
     renderCalendar();
 }
 
@@ -89282,8 +89417,10 @@ function patchCheckoutTotalsForCoupon() {
     if (!_origUpdateCheckoutTotals) return;
     var origFn = _origUpdateCheckoutTotals;
     updateCheckoutTotals = function() {
-        origFn();
-        // Rabatt berechnen
+        // Rabatt ZUERST berechnen: origFn zieht couponDiscount selbst ab.
+        // Vorher wurde danach noch einmal abgezogen -- ab dem zweiten Neuzeichnen
+        // (Trinkgeld, Lieferart) stand an der Kasse der doppelte Rabatt, und
+        // der Gast zahlte mehr als angezeigt (24.12.2026).
         if (activeCoupon) {
             var subtotal = orderCart.reduce(function(s, i) { return s + i.total_price; }, 0);
             if (activeCoupon.type === 'percent') {
@@ -89300,18 +89437,12 @@ function patchCheckoutTotalsForCoupon() {
                 document.getElementById('checkoutDiscountLabel').textContent = activeCoupon.code + ' (' + (activeCoupon.type === 'percent' ? activeCoupon.value + '%' : formatPrice(activeCoupon.value)) + ')';
                 document.getElementById('checkoutDiscountAmount').textContent = '-' + formatPrice(couponDiscount);
             }
-            // Total anpassen
-            var totalEl = document.getElementById('checkoutTotal');
-            if (totalEl) {
-                var currentTotal = parseFloat(totalEl.textContent.replace(/[^0-9,]/g, '').replace(',', '.')) || 0;
-                var newTotal = Math.max(0, currentTotal - couponDiscount);
-                totalEl.textContent = formatPrice(newTotal);
-            }
         } else {
             var discountRow = document.getElementById('checkoutDiscountRow');
             if (discountRow) discountRow.style.display = 'none';
             couponDiscount = 0;
         }
+        origFn();
     };
 }
 setTimeout(patchCheckoutTotalsForCoupon, 1000);
@@ -89588,16 +89719,19 @@ function patchSubmitOrder() {
     submitOrder = async function() {
         // Wunschzeit in die Order einfügen
         var timeVal = getRequestedTimeValue();
-        if (timeVal) {
-            window._requestedTimeForOrder = timeVal;
-        }
+        // Auch "Sobald moeglich" uebernehmen (null) -- sonst blieb eine vorher
+        // gewaehlte Uhrzeit an der Bestellung haengen.
+        window._requestedTimeForOrder = timeVal || null;
         
         await origFn();
 
         // Hier stand ein ZWEITER Stempel-Aufruf -- mit vertauschten Werten
         // (Restaurant-ID als Telefonnummer). Den Stempel vergibt jetzt die
         // Datenbank beim Annehmen (datenbank/46-stempelkarte.sql).
-        // Gutschein zurücksetzen
+        // Gutschein zurücksetzen -- NUR wenn die Bestellung durch ist (dann ist
+        // der Korb leer). Schlug das Abschicken fehl, war der Gutschein weg und
+        // der zweite Versuch kostete still den vollen Preis (24.12.2026).
+        if (orderCart.length) return;
         activeCoupon = null; couponDiscount = 0;
         var couponInput = document.getElementById('couponInput');
         if (couponInput) couponInput.value = '';
