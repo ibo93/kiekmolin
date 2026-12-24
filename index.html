@@ -41431,8 +41431,8 @@ function ausgebuchtVorschlag(art, heute) {
     var erster = j + '-' + String(m).padStart(2, '0') + '-01';
     return { von: erster, bis: monatsEnde(erster) };
 }
-async function ausgebuchtSpeichern(neu, weg) {
-    var restId = getControlRestaurantId(), stand = document.getElementById('ausgebuchtStand');
+async function ausgebuchtSpeichern(neu, weg, lokal) {
+    var restId = lokal || getControlRestaurantId(), stand = document.getElementById('ausgebuchtStand');
     if (!restId) { showToast('Kein Restaurant gefunden', 'error'); return false; }
     try {
         var res = await sbRead(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + restId + '&select=features', {
@@ -41459,7 +41459,7 @@ async function ausgebuchtSpeichern(neu, weg) {
         if (!Array.isArray(zeilen) || !zeilen.length) throw new Error('keine Berechtigung – nichts gespeichert');
         var appR = APP_DATA.restaurants ? APP_DATA.restaurants.find(function (r) { return r.id === restId; }) : null;
         if (appR) appR.features = zeilen[0].features || features;
-        ausgebuchtUI(zeilen[0].features || features);
+        if (!lokal || lokal === getControlRestaurantId()) ausgebuchtUI(zeilen[0].features || features);
         showToast(neu ? 'Eingetragen: ' + ausgebuchtText(neu).replace(/ ausgebucht$/, '') + ' ausgebucht' : 'Zeitraum gelöscht – Gäste können wieder reservieren', 'success');
         return true;
     } catch (err) {
@@ -51904,6 +51904,37 @@ async function loadBlockList(restId, date) {
     }
 }
 
+// "AUSGEBUCHT" UND FERIEN STEHEN NICHT IN DEN SPERRUNGEN (24.12.2026).
+// Sie liegen am Lokal (features) und werden in der Uebersicht eingetragen.
+// Hier stand trotzdem "Keine kommenden Sperrungen" -- waehrend Gaeste der
+// Greetsieler Boerse "Ausgebucht" lasen und der Wirt den Grund nicht fand.
+// Frisch aus der Datenbank, nicht aus APP_DATA. Nicht lesbar -> sagen.
+async function blockZeitraeumeHtml(restId) {
+    var features;
+    try {
+        var r = await sbRead(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + restId + '&select=features', { headers: sperrKopf() });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var d = await r.json();
+        if (!d || !d[0]) throw new Error('Lokal nicht lesbar');
+        features = d[0].features || [];
+    } catch (e) {
+        return '<div style="color:#b91c1c;font-size:13px;margin-bottom:8px;">Ob „Ausgebucht“ eingetragen ist, war nicht prüfbar (' + escapeHtml(e.message) + ').</div>';
+    }
+    var html = ausgebuchtZeitraeume({ features: features }).map(function (z) {
+        return '<div class="block-zeitraum" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:6px;border:1px solid #b45309;border-radius:12px;font-size:13px;color:var(--text-primary);">'
+            + '<span><b style="font-weight:700;">Ausgebucht: ' + (z.von === z.bis ? ausgebuchtDatum(z.von) : ausgebuchtDatum(z.von) + ' – ' + ausgebuchtDatum(z.bis)) + '</b><br><span style="color:var(--text-secondary);">Gäste können in dieser Zeit nicht online reservieren.</span></span>'
+            + '<button type="button" onclick="blockAusgebuchtWeg(\'' + z.von + ':' + z.bis + '\')" style="min-height:44px;padding:0 16px;border:none;border-radius:9999px;background:#003d33;color:#ffffff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;">Löschen</button></div>';
+    }).join('');
+    var f = getVacationInfo({ features: features });
+    if (f) html += '<div class="block-zeitraum" style="padding:10px 12px;margin-bottom:6px;border:1px solid #b45309;border-radius:12px;font-size:13px;color:var(--text-primary);"><b style="font-weight:700;">Betriebsferien: ' + ausgebuchtDatum(f.from) + ' – ' + ausgebuchtDatum(f.to) + '</b><br><span style="color:var(--text-secondary);">Ändern unter Einstellungen → Öffnungszeiten.</span></div>';
+    return html;
+}
+async function blockAusgebuchtWeg(zeitraum) {
+    var restId = sperrLokal();
+    if (!restId) { showToast('Bitte oben ein Lokal wählen', 'error'); return; }
+    await ausgebuchtSpeichern(null, zeitraum, restId);
+    blockKommendeLaden(restId);
+}
 async function blockKommendeLaden(restId) {
     var box = document.getElementById('blockKommende');
     if (!box) return;
@@ -51914,6 +51945,7 @@ async function blockKommendeLaden(restId) {
             + '&select=reservation_date,reservation_time,table_id', { headers: sperrKopf() });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         var zeilen = await resp.json();
+        var oben = await blockZeitraeumeHtml(restId);
         var proTag = {}, reihe = [];
         (zeilen || []).forEach(function (z) {
             var d = z.reservation_date;
@@ -51924,10 +51956,10 @@ async function blockKommendeLaden(restId) {
             else proTag[d].zeiten.push(t);
         });
         if (!reihe.length) {
-            box.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;margin:0;">Keine kommenden Sperrungen.</p>';
+            box.innerHTML = oben || '<p style="color:var(--text-secondary);font-size:13px;margin:0;">Keine kommenden Sperrungen.</p>';
             return;
         }
-        var html = '';
+        var html = oben;
         reihe.slice(0, 40).forEach(function (d) {
             var p = proTag[d], teile = [];
             if (p.ganz) teile.push('ganzer Tag');
