@@ -125,6 +125,7 @@ var tag = function (n) { return new Date(Date.now() + n * 86400000).toLocaleDate
     var or = schneide('function reorderLastOrder(');
     t('Wiederholen rechnet den Zeilenpreis nicht noch einmal mal Menge', /item\.unit_price \|\| \(Number\(item\.price\) \|\| 0\) \/ \(item\.quantity \|\| 1\)/.test(or));
     ['order-save.js', 'paypal-zahlung.js'].forEach(function (f) { t(f + ' gibt den Schluessel zum Verfolgen zurueck', /track_token: \(?(r\.data|neu)/.test(fs.readFileSync(F + f, 'utf8'))); });
+    t('kein Trinkgeld von selbst: nirgends 1 € voreingestellt', !/tipAmount = [1-9]/.test(html) && /class="kin-time-btn active" onclick="setTip\(0, this\)"/.test(html) && (html.match(/kin-time-btn active" onclick="setTip/g) || []).length === 1);
     t('Gutschein gilt am letzten Tag den ganzen Tag', !/new Date\((c|localCoupon)\.valid_until\) [<>]/.test(html));
     t('Belohnung und Bewertungs-Haken gehen bei PayPal mit', /'review_consent', 'stempel_einloesen'/.test(fs.readFileSync(F + 'paypal-zahlung.js', 'utf8')));
 

@@ -16594,6 +16594,8 @@
 :is(html, #kmi-fein) body.dark-mode .kin-spalte-zahl { color: #e8f1ed !important; }
 :is(html, #kmi-fein) body.dark-mode .kin-spalte-neu .kin-spalte-zahl { color: #00251e !important; }
 :is(html, #kmi-fein) body.dark-mode .kin-spalte-leer { color: #b9c4c0 !important; }
+:is(html, #kmi-fein) body.dark-mode #checkoutModal .kin-time-btn.active { background: #fed65b !important; border-color: #fed65b !important; color: #00251e !important; }
+:is(html, #kmi-fein) body.dark-mode #cartFooter { border-radius: 0 !important; }
 /* hell: zu blasse kleine Schrift an der Kasse */
 body:not(.dark-mode) #checkoutModal :is([style*="color:rgba(0,61,51,0.6)"], [style*="color:rgba(0,61,51,0.4)"]) { color: #3d5a53 !important; }
 body:not(.dark-mode) #checkoutModal #paymentMethodsContainer label span { opacity: 1; }
@@ -57233,7 +57235,7 @@ document.addEventListener('error', function(e) {
         </div>
         <!-- Stitch Floating Checkout Bar -->
         <div style="margin:0 20px 20px;">
-            <div style="background:rgba(0,37,30,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:9999px;padding:8px 8px 8px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 24px 48px -8px rgba(25,28,29,0.3);">
+            <div style="background:rgba(0,37,30,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:9999px;padding:8px 8px 8px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 24px 48px -8px rgba(25,28,29,0.3);">
                 <div style="display:flex;flex-direction:column;">
                     <span style="font-size:10px;color:rgba(208,235,227,0.85);text-transform:uppercase;letter-spacing:0.15em;font-weight:700;">Bestellwert</span>
                     <div id="cartTotalFloat" style="color:#fbbf24;font-weight:900;font-family:Epilogue,sans-serif;font-size:20px;">0,00 €</div>
@@ -57477,8 +57479,8 @@ document.addEventListener('error', function(e) {
                     Trinkgeld (optional)
                 </h2>
                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-                    <button type="button" class="kin-time-btn" onclick="setTip(0, this)" id="tipBtn0">Kein</button>
-                    <button type="button" class="kin-time-btn active" onclick="setTip(1, this)" id="tipBtn1">1 €</button>
+                    <button type="button" class="kin-time-btn active" onclick="setTip(0, this)" id="tipBtn0">Kein</button>
+                    <button type="button" class="kin-time-btn" onclick="setTip(1, this)" id="tipBtn1">1 €</button>
                     <button type="button" class="kin-time-btn" onclick="setTip(2, this)" id="tipBtn2">2 €</button>
                     <button type="button" class="kin-time-btn" onclick="setTip(5, this)" id="tipBtn5">5 €</button>
                 </div>
@@ -59003,7 +59005,9 @@ var currentMenuItem = null;
 var currentItemOptions = [];
 var currentItemQty = 1;
 var orderType = 'pickup';
-var tipAmount = 1; // Standard: 1€
+// KEIN TRINKGELD VON SELBST (24.12.2026). Hier stand 1 €: wer nicht hinsah,
+// zahlte 6,90 € fuer ein Gericht zu 5,90 €. Was dazukommt, waehlt der Gast.
+var tipAmount = 0;
 var paymentMethod = 'cash';
 
 // KARTENMODUS EIN- ODER AUSSCHALTEN.
@@ -59147,7 +59151,7 @@ async function openMenuModal(restaurantId) {
         var _weiter = await frageKorbWechsel(_korbVon, restaurant);
         if (!_weiter) return;              // Gast bleibt, wo er war
         orderCart = [];
-        tipAmount = 1;
+        tipAmount = 0;
         updateCartBadges();
         if (typeof renderCartItems === 'function') renderCartItems();
     }
@@ -64059,15 +64063,16 @@ function openCheckout() {
 
     closeCartPanel();
 
-    // Trinkgeld auf Standard setzen (1€)
-    tipAmount = 1;
+    // Trinkgeld: "Kein", bis der Gast selbst etwas waehlt
+    tipAmount = 0;
+    if (document.getElementById('checkoutCustomTip')) document.getElementById('checkoutCustomTip').value = '';
     document.querySelectorAll('#checkoutModal .kin-time-btn').forEach(function(b) {
         if (b.id && b.id.startsWith('tipBtn')) {
             b.classList.remove('active');
         }
     });
-    var tipBtn1 = document.getElementById('tipBtn1');
-    if (tipBtn1) tipBtn1.classList.add('active');
+    var tipBtn0 = document.getElementById('tipBtn0');
+    if (tipBtn0) tipBtn0.classList.add('active');
     if (document.getElementById('checkoutCustomTip')) {
         document.getElementById('checkoutCustomTip').value = '';
     }
@@ -65731,7 +65736,7 @@ async function submitOrder() {
 
     // Warenkorb leeren
     orderCart = [];
-    tipAmount = 1;
+    tipAmount = 0;
     updateCartBadges();
 
     // Formular zurücksetzen
