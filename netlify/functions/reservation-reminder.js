@@ -1,9 +1,13 @@
 // Kiek mol in — Reservierungs-Erinnerung gegen No-Shows.
 //
-// Läuft stündlich (netlify.toml), sendet aber nur im Vormittags-Fenster
-// (9-11 Uhr deutscher Zeit): Alle Gäste mit BESTAETIGTER Reservierung für
-// HEUTE bekommen eine freundliche Erinnerung per E-Mail -- mit Absage-Link
-// (res-cancel Function), damit das Restaurant den Tisch neu vergeben kann.
+// Läuft stündlich (netlify.toml), sendet aber nur in zwei Fenstern
+// (deutsche Zeit), immer nur bei BESTAETIGTER Reservierung:
+//   17-19 Uhr  für MORGEN  "Bleibt es dabei?" -- "Ich komme" oder absagen
+//   9-11 Uhr   für HEUTE   alle, die gestern Abend noch keine bekamen
+//                          (erst danach gebucht oder Versand misslungen)
+// "Ich komme" speichert res-zusage.js in guest_confirmed_at (SQL 53). Fehlt
+// die Spalte, geht die Mail ohne diesen Knopf raus: ein Knopf, der nicht
+// speichern kann, waere schlimmer als keiner.
 //
 // Spam-/Fehler-Schutz:
 //   - pro Reservierung genau EINE Erinnerung (reservations.reminder_email_sent_at,
@@ -76,27 +80,38 @@ function absageKasten(res, rest, cancelUrl, jetzt) {
         (grenze !== null ? '<div style="margin-top:6px;font-size:12px;color:#57534e;">Online bis <strong>' + esc(FRIST.fristText(grenze)) + '</strong>, danach bitte anrufen: <a href="' + tel + '" style="color:#0b3d33;">' + esc(rest.phone) + '</a></div>' : ''));
 }
 
+// Der Knopf "Ich komme". Ohne Antwort bleibt der Tisch reserviert -- das
+// steht dabei, damit niemand aus Sorge anruft.
+function zusageKasten(res) {
+    return MAIL.kasten('<strong>Bleibt es dabei?</strong> Ein Tipp genügt, dann weiß das Team Bescheid:<br>' +
+        MAIL.knopf('Ich komme', 'https://kiekmolin.de/.netlify/functions/res-zusage?id=' + encodeURIComponent(res.id), 'voll') +
+        '<div style="margin-top:6px;font-size:12px;color:#57534e;">Ohne Antwort bleibt dein Tisch trotzdem reserviert.</div>', 'gruen');
+}
+
 // Die Erinnerung selbst -- eigene Funktion, damit werkzeug/mails-ansehen.js
-// sie ohne Datenbank bauen kann.
-function erinnerungsMail(res, rest, timeStr) {
+// sie ohne Datenbank bauen kann. wie = { morgen: true, zusage: true }
+function erinnerungsMail(res, rest, timeStr, wie) {
+    wie = wie || {};
+    var Tag = wie.morgen ? 'Morgen' : 'Heute', tag = wie.morgen ? 'morgen' : 'heute';
     var restName = rest.name || 'dem Restaurant';
     var cancelUrl = 'https://kiekmolin.de/.netlify/functions/res-cancel?id=' + encodeURIComponent(res.id);
     var addr = [rest.street, rest.city].filter(Boolean).join(', ');
 
     // Rahmen: lib/mail-rahmen.js (17.10.2026).
     var html = MAIL.rahmen({
-        titelText: 'Heute: Dein Tisch um ' + timeStr + ' Uhr',
-        vorschau: 'Heute um ' + timeStr + ' Uhr bei ' + restName + ' – wir freuen uns auf dich.',
+        titelText: Tag + ': Dein Tisch um ' + timeStr + ' Uhr',
+        vorschau: Tag + ' um ' + timeStr + ' Uhr bei ' + restName + (wie.zusage ? ' – bleibt es dabei?' : ' – wir freuen uns auf dich.'),
         lokal: rest.name ? rest : null,
-        status: { text: 'Heute', art: 'gruen' },
-        titel: 'Heute: Dein Tisch um ' + esc(timeStr) + ' Uhr',
+        status: { text: Tag, art: 'gruen' },
+        titel: Tag + ': Dein Tisch um ' + esc(timeStr) + ' Uhr',
         inhalt: '<p style="margin:0 0 4px;">Moin' + (res.guest_name ? ' ' + esc(res.guest_name) : '') + ',</p>' +
-            '<p style="margin:0;">kleine Erinnerung: Dein Tisch bei <strong>' + esc(restName) + '</strong> ist heute um <strong>' + esc(timeStr) + ' Uhr</strong> für <strong>' + (res.party_size || 2) + ' Personen</strong> reserviert. Wir freuen uns auf dich!</p>' +
+            '<p style="margin:0;">kleine Erinnerung: Dein Tisch bei <strong>' + esc(restName) + '</strong> ist ' + tag + ' um <strong>' + esc(timeStr) + ' Uhr</strong> für <strong>' + (res.party_size || 2) + (+res.party_size === 1 ? ' Person' : ' Personen') + '</strong> reserviert. Wir freuen uns auf dich!</p>' +
+            (wie.zusage ? zusageKasten(res) : '') +
             MAIL.detailKarte([
                 ['Personen', esc(res.party_size || 2)],
                 ['Adresse', addr ? esc(addr) : ''],
                 ['Telefon', rest.phone ? '<a href="tel:' + esc(rest.phone) + '" style="color:#0b3d33;">' + esc(rest.phone) + '</a>' : '']
-            ], { links: 'Heute', rechts: esc(timeStr) + ' Uhr' }) +
+            ], { links: Tag, rechts: esc(timeStr) + ' Uhr' }) +
             MAIL.verweise([['Route planen', MAIL.routeUrl(rest)], ['Speisekarte ansehen', rest.name ? MAIL.lokalUrl(rest) : '']]) +
             absageKasten(res, rest, cancelUrl),
         fuss: 'Diese Erinnerung wurde automatisch von kiekmolin.de verschickt.'
@@ -108,15 +123,17 @@ exports.handler = async function () {
     if (!RESEND_API_KEY || !SUPABASE_KEY) return { statusCode: 200, body: 'env fehlt - skipped' };
 
     var now = berlinHourMin();
-    // Sende-Fenster: 9-11 Uhr deutscher Zeit (Function läuft stündlich)
-    if (now.h < 9 || now.h >= 11) return { statusCode: 200, body: 'ausserhalb Sende-Fenster' };
+    // Sende-Fenster siehe oben (Function läuft stündlich)
+    var morgen = now.h >= 17 && now.h < 19;
+    if (!morgen && (now.h < 9 || now.h >= 11)) return { statusCode: 200, body: 'ausserhalb Sende-Fenster' };
 
-    var today = berlinDateStr();
+    var fuerTag = berlinDateStr();
+    if (morgen) { var d = new Date(fuerTag + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); fuerTag = d.toISOString().slice(0, 10); }
     var bookedBefore = new Date(Date.now() - 3 * 3600000).toISOString();
 
     var list;
     try {
-        list = await sbGet('reservations?reservation_date=eq.' + today +
+        list = await sbGet('reservations?reservation_date=eq.' + fuerTag +
             '&status=eq.confirmed&guest_email=not.is.null&reminder_email_sent_at=is.null' +
             '&created_at=lt.' + encodeURIComponent(bookedBefore) +
             '&select=id,restaurant_id,guest_name,guest_email,party_size,reservation_date,reservation_time&limit=200');
@@ -128,6 +145,12 @@ exports.handler = async function () {
         throw e;
     }
     if (!list.length) return { statusCode: 200, body: 'keine Kandidaten' };
+
+    // Gibt es die Spalte fuer "Ich komme"? Eigene, winzige Abfrage: fehlt sie,
+    // darf das nicht die Erinnerungen selbst verhindern.
+    var zusage = false;
+    try { await sbGet('reservations?select=guest_confirmed_at&limit=1'); zusage = true; }
+    catch (e) { console.warn('[res-reminder] ohne "Ich komme": guest_confirmed_at nicht lesbar (' + e.message + '). datenbank/53-ich-komme.sql einspielen.'); }
 
     // Restaurant-Infos einmal laden
     var restaurants = {};
@@ -141,7 +164,7 @@ exports.handler = async function () {
         var timeStr = String(res.reservation_time || '').slice(0, 5);
 
         // Nur erinnern, wenn die Zeit noch mind. ~1 Std entfernt ist
-        if (timeStr && timeStr <= now.hm) { skipped++; continue; }
+        if (!morgen && timeStr && timeStr <= now.hm) { skipped++; continue; }
 
         // Atomar beanspruchen -> genau eine Erinnerung pro Reservierung
         var claim = await fetch(SUPABASE_URL + '/rest/v1/reservations?id=eq.' + encodeURIComponent(res.id) +
@@ -156,13 +179,21 @@ exports.handler = async function () {
 
         var rest = restaurants[res.restaurant_id] || {};
         var restName = rest.name || 'dem Restaurant';
-        var html = erinnerungsMail(res, rest, timeStr);
+        var html = erinnerungsMail(res, rest, timeStr, { morgen: morgen, zusage: zusage });
 
         try {
-            await sendMail(res.guest_email, 'Erinnerung: Dein Tisch heute um ' + timeStr + ' Uhr – ' + restName, html, rest);
+            await sendMail(res.guest_email, (morgen ? 'Morgen um ' + timeStr + ' Uhr: Bleibt es dabei? – ' : 'Erinnerung: Dein Tisch heute um ' + timeStr + ' Uhr – ') + restName, html, rest);
             sent++;
         } catch (e) {
             console.error('[res-reminder] Mail fehlgeschlagen:', e.message);
+            // Anspruch zurueckgeben: der naechste Lauf versucht es noch einmal.
+            // Sonst staende beim Wirt "Noch keine Antwort", obwohl der Gast
+            // nie gefragt wurde.
+            try {
+                await fetch(SUPABASE_URL + '/rest/v1/reservations?id=eq.' + encodeURIComponent(res.id), {
+                    method: 'PATCH', headers: sbHeaders({ 'Prefer': 'return=minimal' }), body: JSON.stringify({ reminder_email_sent_at: null })
+                });
+            } catch (e2) { console.error('[res-reminder] Anspruch nicht zurueckgegeben:', e2.message); }
             skipped++;
         }
     }

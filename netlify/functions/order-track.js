@@ -85,7 +85,9 @@ var BESTELL_FELDER = [
     'scheduled_at', 'estimated_time', 'estimated_minutes',
     'restaurant_id', 'restaurant_name', 'items',
     'customer_name', 'customer_phone', 'customer_email',
-    'delivery_address', 'notes', 'track_token'
+    // customer_notes, NICHT notes: orders hat keine Spalte notes. Bis 24.12.2026
+    // stand sie hier, und jede Abfrage mit Bestellung endete in 400 -> 502.
+    'delivery_address', 'customer_notes', 'track_token'
 ].join(',');
 
 // party_size, NICHT guests. Die Spalte heisst in der Datenbank party_size;
@@ -139,6 +141,8 @@ exports.handler = async function (event) {
             hole('orders', BESTELL_FELDER, bTokens),
             hole('reservations', RES_FELDER, rTokens)
         ]);
+        // Die App liest an einigen Stellen noch o.notes.
+        beides[0].forEach(function (o) { o.notes = o.customer_notes || null; });
         return json(200, { ok: true, bestellungen: beides[0], reservierungen: beides[1] });
     } catch (e) {
         // Die Spalte fehlt noch (datenbank/03 nicht gelaufen): das ist ein

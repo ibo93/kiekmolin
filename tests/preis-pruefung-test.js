@@ -395,13 +395,15 @@ function pruefe(o, daten) {
       /Warenwert .*unter dem Mindestbestellwert 15\.00/.test((zuKlein.gruende || []).join(' ')),
       zuKlein.gruende);
 
-    // Zwei Pizzen: Untergrenze 2 x 6,50 = 13,00 -- immer noch zu wenig.
-    var knapp = mitMin(bestellung({
-        items: [{ menu_item_id: 'i-pizza', name: 'Pizza', quantity: 2, price: 8.5 }],
-        subtotal: 17.0, total: 19.5
-    }));
-    t('gerechnet wird gegen die Untergrenze, nicht gegen die gemeldete Summe',
-      knapp.ok === false, knapp.gruende);
+    // Zwei GROSSE Pizzen fuer 17 Euro. Dieser Test forderte bis 24.12.2026
+    // eine Ablehnung -- gerechnet wurde mit der kleinsten Groesse (13 Euro).
+    // Der Gast las "Mindestwert erreicht" und bekam "Die Preise haben sich
+    // geaendert"; die Bestellung war weg. Gezaehlt wird, was er wirklich ZAHLT.
+    var gross = { items: [{ menu_item_id: 'i-pizza', name: 'Pizza', quantity: 2, price: 8.5 }], subtotal: 17.0 };
+    var ehrlich = mitMin(bestellung(Object.assign({}, gross, { delivery_fee: 2.5, total: 19.5 })));
+    t('zwei grosse Pizzen fuer 17 Euro erreichen 15 Euro Mindestwert', ehrlich.ok === true, ehrlich.gruende);
+    var erfunden = mitMin(bestellung(Object.assign({}, gross, { delivery_fee: 2.5, total: 15.5 })));
+    t('eine nur BEHAUPTETE Summe hilft nicht: bezahlt werden 13 Euro Ware', erfunden.ok === false, erfunden.gruende);
 
     // Drei Pizzen: 3 x 6,50 = 19,50 -- ueber dem Mindestwert, geht durch.
     var genug = mitMin(bestellung({

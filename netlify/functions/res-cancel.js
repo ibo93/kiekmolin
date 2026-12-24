@@ -250,6 +250,14 @@ exports.handler = async function (event) {
             else console.warn('[res-cancel] Lokal nicht lesbar (' + lr.status + ') -- Frist nicht pruefbar, Absage online erlaubt');
         } catch (e) { console.warn('[res-cancel] Lokal nicht lesbar: ' + e.message + ' -- Absage online erlaubt'); }
 
+        // VORBEI IST VORBEI (24.12.2026). Eine alte Mail angetippt, und aus
+        // "nicht erschienen" oder "fertig" wurde "abgesagt" -- mit Push
+        // "Der Tisch ist wieder frei" an den Wirt, fuer einen Tag von gestern.
+        var heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+        if (r.status !== 'cancelled' && (['pending', 'confirmed'].indexOf(r.status) < 0 || String(r.reservation_date || heute) < heute)) {
+            return seite('Nicht mehr möglich', 'Diese Reservierung ist schon vorbei oder abgeschlossen – du musst nichts mehr tun.', false, '', { abgesagt: false });
+        }
+
         if (r.status !== 'cancelled' && !FRIST.darfOnline(r.reservation_date, r.reservation_time, lokal.features, lokal.phone, null, lokal)) {
             var h = FRIST.fristStunden(lokal.features);
             var tel = String(lokal.phone || '').replace(/[^\d+]/g, '');
@@ -279,6 +287,17 @@ exports.handler = async function (event) {
                 return seite('Danke!', 'Wir haben es notiert. Das hilft dem Restaurant weiter – bis zum nächsten Mal!', true, '', { abgesagt: true });
             }
             return seite('Schon abgesagt', 'Diese Reservierung wurde bereits storniert. Alles gut – bis zum nächsten Mal!', true, '', { abgesagt: true });
+        }
+
+        // ERST FRAGEN, DANN ABSAGEN. Mailprogramme oeffnen Links von selbst, um
+        // sie auf Viren zu pruefen -- dieses blosse Oeffnen hat den Tisch
+        // abgesagt, ohne dass der Gast etwas getan hat. Ein Knopf (POST) wird
+        // von keinem Pruefprogramm gedrueckt. Die App (format=json) hat vorher
+        // schon gefragt und geht direkt durch.
+        if (!alsJson && event.httpMethod === 'GET') {
+            return seite('Tisch absagen?', 'Dein Tisch' + (timeStr ? ' um ' + timeStr + ' Uhr' : '') + ' bei ' + String(lokal.name || 'dem Restaurant').replace(/[<>&]/g, '') + ' ist noch für dich reserviert.', true,
+                '<form method="post" action="/.netlify/functions/res-cancel?id=' + encodeURIComponent(id) + '" style="margin:0 0 20px;">'
+                + '<button type="submit" style="display:block;width:100%;background:#b91c1c;color:#ffffff;border:none;padding:16px 24px;border-radius:9999px;font-weight:800;font-size:17px;font-family:inherit;cursor:pointer;">Ja, Tisch absagen</button></form>');
         }
 
         // Stornieren

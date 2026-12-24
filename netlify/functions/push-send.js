@@ -64,7 +64,7 @@ function supabaseSelect(table, query) {
         if (r.status >= 200 && r.status < 300) {
             try { return JSON.parse(r.body); } catch (e) { return []; }
         }
-        return [];
+        throw new Error(table + ' HTTP ' + r.status);
     });
 }
 
@@ -75,6 +75,47 @@ function supabaseDelete(table, query) {
         'Authorization': 'Bearer ' + SUPABASE_SERVICE_KEY,
         'Prefer': 'return=minimal'
     }, null).catch(function() { return null; });
+}
+
+var ID = /^[0-9a-f-]{20,}$/i;
+
+// null = keine brauchbare Nummer. payload null = dieser Stand wird nicht gemeldet.
+async function meldungBauen(body) {
+    if (ID.test(String(body.order_id || ''))) {
+        var o = (await supabaseSelect('orders', 'id=eq.' + encodeURIComponent(body.order_id)
+            + '&select=*&limit=1'))[0];
+        if (!o) return { to: {}, payload: null };
+        var text = {
+            accepted: 'Deine Bestellung wurde angenommen!',
+            confirmed: 'Deine Bestellung ist bestätigt!',
+            preparing: 'Dein Essen wird zubereitet...',
+            ready: o.order_type === 'dine_in' ? 'Dein Essen wird serviert!'
+                : o.order_type === 'delivery' ? 'Dein Essen ist fertig und wird gleich geliefert!' : 'Dein Essen ist fertig zur Abholung!',
+            out_for_delivery: 'Dein Essen ist unterwegs – in ca. 10–15 Min. bei dir!',
+            delivered: 'Guten Appetit! Bestellung abgeschlossen.',
+            cancelled: 'Deine Bestellung wurde leider storniert.'
+                + (o.cancellation_reason ? ' Grund: ' + String(o.cancellation_reason).slice(0, 120) + '.' : '')
+                + (o.refund_needed ? ' Der Betrag wird erstattet.' : '')
+        }[o.status];
+        return { to: { phone: o.customer_phone, email: o.customer_email },
+                 payload: text ? { title: 'Bestellung ' + (o.order_number || ''), body: text, url: '/', tag: 'order-status-' + o.id,
+                                   requireInteraction: true, type: 'order_status', orderId: o.id } : null };
+    }
+    if (ID.test(String(body.reservation_id || ''))) {
+        var r = (await supabaseSelect('reservations', 'id=eq.' + encodeURIComponent(body.reservation_id)
+            + '&select=id,status,guest_phone,guest_email,reservation_date,reservation_time&limit=1'))[0];
+        if (!r) return { to: {}, payload: null };
+        var p = String(r.reservation_date || '').split('-');
+        var wann = p.length === 3 ? ' am ' + p[2] + '.' + p[1] + '.' + (r.reservation_time ? ' um ' + String(r.reservation_time).slice(0, 5) + ' Uhr' : '') : '';
+        var m = {
+            confirmed: ['Reservierung bestätigt', 'Deine Reservierung' + wann + ' wurde bestätigt!'],
+            cancelled: ['Reservierung abgelehnt', 'Deine Reservierung' + wann + ' wurde leider abgelehnt.'],
+            seated: ['Tisch bereit', 'Willkommen! Dein Tisch ist bereit.']
+        }[r.status];
+        return { to: { phone: r.guest_phone, email: r.guest_email },
+                 payload: m ? { title: m[0], body: m[1], url: '/', tag: 'reservation-status-' + r.id, requireInteraction: true, type: 'reservation_status' } : null };
+    }
+    return null;
 }
 
 exports.handler = async function(event) {
@@ -93,11 +134,22 @@ exports.handler = async function(event) {
     try { body = JSON.parse(event.body || '{}'); }
     catch (e) { return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'Invalid JSON' }) }; }
 
-    var to = body.to || {};
-    var payload = body.payload || {};
-    if (!to.phone && !to.email) {
-        return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ error: 'to.phone or to.email required' }) };
+    // EMPFAENGER UND TEXT KOMMEN AUS DER DATENBANK (24.12.2026).
+    // Bisher nahm diese Function beides vom Aufrufer, ohne Anmeldung: wer eine
+    // E-Mail-Adresse kannte, konnte ihr frei geschriebene Meldungen mit eigenem
+    // Link unter unserem Namen aufs Handy schicken. Jetzt kommt nur noch die
+    // Nummer der Bestellung oder Reservierung herein -- heraus geht deren
+    // wirklicher Stand an deren wirklichen Gast.
+    var meldung = null;
+    try { meldung = await meldungBauen(body); }
+    catch (e) { return { statusCode: 502, headers: CORS_HEADERS, body: JSON.stringify({ sent: 0, error: 'Lookup failed' }) }; }
+    if (!meldung) {
+        return { statusCode: 400, headers: CORS_HEADERS, body: JSON.stringify({ sent: 0, error: 'order_id or reservation_id required' }) };
     }
+    if (!meldung.payload || (!meldung.to.phone && !meldung.to.email)) {
+        return { statusCode: 200, headers: CORS_HEADERS, body: JSON.stringify({ sent: 0, failed: 0, total: 0, note: 'nothing to send' }) };
+    }
+    var to = meldung.to, payload = meldung.payload;
 
     // Subscriptions per phone und/oder email holen, dedupliziert per endpoint
     var subs = [];

@@ -86,7 +86,7 @@ var RID = '11111111-2222-4333-8444-555555555555', RES = 'aaaaaaaa-bbbb-4ccc-8ddd
     netz(function (url) {
         if (/customers\?role=eq\.superadmin/.test(url)) return [];
         if (/push_subscriptions\?restaurant_id=/.test(url)) return [{ id: 'w', endpoint: 'https://push/wirt', p256dh_key: 'a', auth_key: 'b', customer_email: null }];
-        if (/reservations\?status=eq\.pending&push_sent_at=is\.null/.test(url)) return [{ id: RES, restaurant_id: RID, guest_name: 'Meier', reservation_date: '2026-10-16', reservation_time: '19:00', party_size: 4 }];
+        if (/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/.test(url)) return [{ id: RES, restaurant_id: RID, guest_name: 'Meier', reservation_date: '2026-10-16', reservation_time: '19:00', party_size: 4 }];
         if (/orders\?status=in\.\(received,pending\)&push_sent_at=is\.null/.test(url)) return [{ id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', restaurant_id: RID, customer_name: 'Ali' }];
         if (/restaurants\?id=in/.test(url)) return [{ id: RID, name: 'Lütt Italia' }];
         return [];

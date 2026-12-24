@@ -47,7 +47,7 @@ t('die Sofort-Abfrage sucht nach push_sent_at, nicht nach Alter',
   /'orders\?status=in\.\(received,pending\)' \+\s*\n\s*'&push_sent_at=is\.null'/.test(m),
   'immer noch mit Mindestalter');
 t('dasselbe fuer Reservierungen',
-  /'reservations\?status=eq\.pending' \+\s*\n\s*'&push_sent_at=is\.null'/.test(m), 'fehlt');
+  /'reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)' \+\s*\n\s*'&push_sent_at=is\.null'/.test(m), 'fehlt');
 t('kein created_at-Filter in der Sofort-Abfrage',
   /push_sent_at=is\.null'[\s\S]{0,200}?created_at=lt/.test(m) === false, 'wartet doch');
 

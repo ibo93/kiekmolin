@@ -333,7 +333,7 @@ exports.handler = async function (event) {
             var id = (r.data && r.data[0] && r.data[0].id) || null;
             await kampagneEingeloest(order, id);
             return json(200, {
-                ok: true, id: id, via: SERVICE_KEY ? 'service' : 'anon',
+                ok: true, id: id, track_token: (r.data && r.data[0] && r.data[0].track_token) || null, via: SERVICE_KEY ? 'service' : 'anon',
                 // Damit der Browser dem Gast nicht "wird gleich bestaetigt"
                 // zeigt, waehrend sie schon bestaetigt ist.
                 sofort_bestaetigt: !!zusage,

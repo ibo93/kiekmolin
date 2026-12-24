@@ -97,8 +97,11 @@ async function preisCheck(order) {
             hol('restaurants?id=eq.' + rid + '&select=id,delivery_fee,free_delivery_from,min_order_value&limit=1')
                 .catch(function () { return []; })
         ]);
+        var coupon = order.coupon_code
+            ? (await hol('coupons?code=eq.' + encodeURIComponent(order.coupon_code) + '&select=code,type,value&limit=1').catch(function () { return []; }))[0] || null
+            : null;
         return preisPruefung.pruefe(order, {
-            menuItems: teile[0], crossSells: teile[1], restaurant: (teile[2] || [])[0] || null
+            menuItems: teile[0], crossSells: teile[1], restaurant: (teile[2] || [])[0] || null, coupon: coupon
         });
     } catch (e) {
         // Klemmt das Nachschlagen, darf das keine Zahlung verhindern --
@@ -119,7 +122,8 @@ var ALLOWED = [
     'payment_method', 'table_number', 'coupon_code', 'requested_time', 'created_at', 'scheduled_at',
     'payment_status', 'payment_reference',
     // Sofort-Bestaetigung -- dieselben Felder wie in order-save.
-    'accepted_at', 'estimated_minutes', 'estimated_time'
+    'accepted_at', 'estimated_minutes', 'estimated_time',
+    'review_consent', 'stempel_einloesen'
 ];
 
 // Selbst-heilender Insert: fehlt eine Spalte, raus damit und erneut.
@@ -610,6 +614,7 @@ exports.handler = async function (event) {
                 ok: true,
                 order_number: neu.order_number || order.order_number,
                 id: neu.id || null,
+                track_token: neu.track_token || null,
                 bezahlt: true,
                 preis_hinweis: preisHinweis
             });

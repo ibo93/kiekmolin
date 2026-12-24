@@ -103,9 +103,9 @@ t('bei "Nein" wird das neue Restaurant gar nicht erst geoeffnet',
   /if \(!_weiter\) return;/.test(oeffnen));
 t('bei "Ja" wird der Korb geleert', /if \(!_weiter\) return;[\s\S]{0,120}orderCart = \[\];/.test(oeffnen));
 t('und das Trinkgeld gleich mit -- es gehoerte zum alten Restaurant',
-  /orderCart = \[\];\s*\n\s*tipAmount = 1;/.test(oeffnen));
+  /orderCart = \[\];\s*\n\s*tipAmount = 0;/.test(oeffnen));
 t('der Zaehler am Warenkorb-Symbol zieht mit',
-  /tipAmount = 1;\s*\n\s*updateCartBadges\(\);/.test(oeffnen));
+  /tipAmount = 0;\s*\n\s*updateCartBadges\(\);/.test(oeffnen));
 t('beim selben Restaurant wird NICHT gefragt',
   /_korbVon\.id !== restaurant\.id/.test(oeffnen));
 

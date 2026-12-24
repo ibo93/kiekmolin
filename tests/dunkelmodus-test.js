@@ -168,9 +168,10 @@ t('neutrales Hellgrau im style-Attribut wird dunkel',
 // Bestaetigung. Wer die mitdunkelt, macht aus einer Warnung eine graue
 // Flaeche -- und der Gast sieht nicht mehr, dass etwas nicht stimmt.
 t('die farbigen Abzeichen bleiben farbig',
-  css.indexOf('[style*="background:#fed65b"') === -1
-  && css.indexOf('[style*="background:#fef2f2"') === -1
-  && css.indexOf('[style*="background:#dcfce7"') === -1,
+  // Verboten ist, die FLAECHE umzufaerben. Die Schrift darauf dunkel zu
+  // halten, ist erlaubt und noetig (24.12.2026).
+  !(css.match(/[^{}]*\[style\*="background:#(fed65b|fef2f2|dcfce7)"[^{}]*\{[^}]*\}/g) || [])
+    .some(function (r) { return /background(-color)?\s*:/.test(r.slice(r.indexOf('{'))); }),
   'Warnfarben werden zu grauen Flaechen');
 
 console.log('\n-- 3. Zwei Kaesten, die dunkel auf dunkel waren --');

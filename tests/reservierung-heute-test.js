@@ -30,7 +30,7 @@ function dom() {
         querySelectorAll: function () { return []; }
     };
 }
-var namen = ['resHeuteZeitMin', 'resZuSpaet', 'resQuelleChip', 'resTagWort', 'resPersonenHtml', 'resTischHtml', 'resOffenKarteHtml', 'resGastZeileHtml', 'resHeuteZeichnen'];
+var namen = ['resHeuteZeitMin', 'resZuSpaet', 'resQuelleChip', 'resTagWort', 'resPersonenHtml', 'resTischHtml', 'resOffenKarteHtml', 'resZusage', 'resZusageChip', 'resZusageSatz', 'resGastZeileHtml', 'resHeuteZeichnen'];
 function welt(alle, jetzt, kaputt) {
     var d = dom();
     var code = 'var _resHeuteTag = null;\n' + namen.map(fn).join('\n') + '; return { zeichnen: resHeuteZeichnen, spaet: resZuSpaet, zeile: resGastZeileHtml };';
@@ -164,10 +164,10 @@ console.log('\n-- 8. Detailfenster: Gast-Eingaben sind Text, kein HTML --');
     var hilf = welt([], jetzt);
     var bose = '<img src=x onerror=alert(1)>';
     var w = { resAllReservations: [{ id: 'z9', date: heute, time: '19:00:00', name: bose, phone: '0170"><script>x</script>', notes: bose, persons: 2, status: 'confirmed', duration: 90 }] };
-    var g = new Function('window', 'document', 'escapeHtml', 'waNummer', 'kinSym', 'resZuSpaet', 'resPersonenHtml', 'resTischHtml', 'resQuelleChip', code);
-    var namenR = ['resPersonenHtml', 'resTischHtml', 'resQuelleChip', 'resZuSpaet', 'resHeuteZeitMin'];
+    var g = new Function('window', 'document', 'escapeHtml', 'waNummer', 'kinSym', 'resZuSpaet', 'resPersonenHtml', 'resTischHtml', 'resQuelleChip', 'resZusageChip', code);
+    var namenR = ['resZusage', 'resZusageChip', 'resPersonenHtml', 'resTischHtml', 'resQuelleChip', 'resZuSpaet', 'resHeuteZeitMin'];
     var R = new Function('escapeHtml', 'localDayStr', namenR.map(fn).join('\n') + '; return {' + namenR.map(function (x) { return x + ': ' + x; }).join(',') + '};')(esc, tag);
-    g(w, doc, esc, function (x) { return x ? '49170' : ''; }, function () { return '<svg/>'; }, R.resZuSpaet, R.resPersonenHtml, R.resTischHtml, R.resQuelleChip)('z9');
+    g(w, doc, esc, function (x) { return x ? '49170' : ''; }, function () { return '<svg/>'; }, R.resZuSpaet, R.resPersonenHtml, R.resTischHtml, R.resQuelleChip, R.resZusageChip)('z9');
     t('Name mit <img onerror> erscheint als Text', inhalt.innerHTML.indexOf('<img') < 0 && inhalt.innerHTML.indexOf('&lt;img') >= 0, inhalt.innerHTML.slice(0, 200));
     t('Telefon mit <script> erscheint als Text', inhalt.innerHTML.indexOf('<script>') < 0, '');
     t('gespeicherte Tischzeit (90) ist markiert, nicht immer "2 Std"', /kin-res-dauer-btn aktiv"[^>]*resSetTableTime\('z9', 90\)/.test(inhalt.innerHTML), '');

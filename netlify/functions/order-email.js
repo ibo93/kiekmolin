@@ -620,6 +620,12 @@ exports.handler = async function (event) {
                 hinweis: 'Key ist gesetzt. Fuer einen echten Test-Versand ?to=deine@mail.de anhaengen.'
             });
         }
+        // Nur der Betreiber (24.12.2026): vorher konnte jeder ueber diese
+        // Adresse beliebig viele Mails mit unserem Absender verschicken --
+        // danach landen auch echte Bestaetigungen im Spam.
+        if (!(await require('./lib/verwalter').darfVerwalten(event))) {
+            return json(403, { ok: false, key_gesetzt: true, hinweis: 'Test-Versand nur angemeldet als Betreiber.' });
+        }
         try {
             await sendViaResend(to, {
                 subject: 'Kiek mol in – Test-E-Mail ✅',

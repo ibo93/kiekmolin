@@ -232,7 +232,13 @@ function pruefe(order, daten) {
         // Gegen die UNTERGRENZE der Gerichte rechnen, nicht gegen die
         // gemeldete Zwischensumme -- sonst liesse sich der
         // Mindestbestellwert mit einer erfundenen hohen Zahl erschlagen.
-        var warenwert = untergrenzeSumme;
+        var bezahltWare = gemeldet - gebuehrIst - Math.max(0, trinkgeld);
+        if (daten.coupon) {
+            var cw = zahl(daten.coupon.value);
+            var proz = String(daten.coupon.type || '').indexOf('percent') >= 0 || daten.coupon.type === '%';
+            bezahltWare = proz ? (cw < 100 ? bezahltWare / (1 - cw / 100) : 0) : bezahltWare + cw;
+        }
+        var warenwert = Math.max(untergrenzeSumme, bezahltWare);
         if (warenwert < mindestBestellwert - SPIELRAUM) {
             gruende.push('Warenwert ' + warenwert.toFixed(2)
                 + ' unter dem Mindestbestellwert ' + mindestBestellwert.toFixed(2)

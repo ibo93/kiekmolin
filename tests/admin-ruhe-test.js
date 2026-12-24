@@ -66,7 +66,7 @@ function laden(name) {
         [/customers\?role=eq\.superadmin/, [{ email: 'ibo@kiekmolin.de' }]],
         [/push_subscriptions\?restaurant_id=/, [WIRT, WIRT2, IBO]],
         [/push_subscriptions\?or=/, [IBO]],
-        [/reservations\?status=eq\.pending&push_sent_at=is\.null/, [{ id: 'r1', restaurant_id: RID, guest_name: 'Meier', reservation_date: '2026-10-15', reservation_time: '19:00', party_size: 4 }]],
+        [/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/, [{ id: 'r1', restaurant_id: RID, guest_name: 'Meier', reservation_date: '2026-10-15', reservation_time: '19:00', party_size: 4 }]],
         [/customers\?role=eq\.restaurant/, [{ id: 'c1', name: 'Neues Lokal', email: 'neu@lokal.de' }]],
         [/restaurants\?id=in/, [{ id: RID, name: 'Lütt Italia' }]]
     ]);
@@ -89,7 +89,7 @@ function laden(name) {
       anm.length === 1 && anm[0].an === IBO.endpoint, JSON.stringify(anm.map(function (g) { return g.an; })));
 
     // ---- 2. Nichts Altes ausgraben ----
-    var offen = abfragen.filter(function (u) { return /^https:\/\/[^?]+\/rest\/v1\/(orders|reservations)\?status=/.test(u); });
+    var offen = abfragen.filter(function (u) { return /^https:\/\/[^?]+\/rest\/v1\/(orders|reservations)\?(status=|or=\(status)/.test(u); });
     t('alle vier Abfragen (neu + Erinnerung, Bestellung + Reservierung) haben eine Zeitgrenze',
       offen.length === 4 && offen.every(function (u) { return /created_at=gte\./.test(u); }), offen.join(' | '));
     var grenze = offen.length && decodeURIComponent((offen[0].match(/created_at=gte\.([^&]+)/) || [])[1] || '');
@@ -99,7 +99,7 @@ function laden(name) {
     // ---- 3. Fällt die Admin-Suche aus, bekommt der Wirt trotzdem alles ----
     netz([
         [/push_subscriptions\?restaurant_id=/, [WIRT]],
-        [/reservations\?status=eq\.pending&push_sent_at=is\.null/, [{ id: 'r2', restaurant_id: RID, guest_name: 'X', party_size: 2 }]],
+        [/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/, [{ id: 'r2', restaurant_id: RID, guest_name: 'X', party_size: 2 }]],
         [/restaurants\?id=in/, [{ id: RID, name: 'Lütt Italia' }]]
     ]);
     var echt = global.fetch;
@@ -147,7 +147,7 @@ function laden(name) {
             if (opt.method === 'PATCH') return { ok: patchOk, status: patchOk ? 200 : 500, json: async function () { return []; }, text: async function () { return 'kaputt'; } };
             var body = [];
             if (/customers\?role=eq\.superadmin/.test(url)) body = [{ email: 'ibo@kiekmolin.de' }];
-            else if (/reservations\?status=eq\.pending&push_sent_at=is\.null/.test(url)) body = [{ id: 'r7', restaurant_id: RID, guest_name: 'Flut', reservation_date: '2026-10-15', reservation_time: '19:00', party_size: 2 }];
+            else if (/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/.test(url)) body = [{ id: 'r7', restaurant_id: RID, guest_name: 'Flut', reservation_date: '2026-10-15', reservation_time: '19:00', party_size: 2 }];
             else if (/restaurants\?id=in/.test(url)) body = [{ id: RID, name: 'Lütt Italia' }];
             else if (mitHandy && /push_subscriptions\?or=/.test(url)) body = [IBO];
             return { ok: true, status: 200, json: async function () { return body; }, text: async function () { return JSON.stringify(body); } };

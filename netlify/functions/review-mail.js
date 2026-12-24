@@ -142,6 +142,8 @@ async function beanspruche(tabelle, id) {
     return Array.isArray(d) && d.length > 0;
 }
 
+function tagBerlin(ms) { return new Date(ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); }
+
 exports.handler = async function () {
     if (!SUPABASE_KEY || !RESEND_API_KEY) {
         return { statusCode: 200, body: 'still inaktiv: SUPABASE_SERVICE_KEY oder RESEND_API_KEY fehlt' };
@@ -168,14 +170,20 @@ exports.handler = async function () {
     // --- Reservierungen: die grosse, bisher ungenutzte Quelle ---------------
     try {
         var resis = await sbGet(
-            'reservations?status=eq.confirmed&guest_email=not.is.null'
+            // Nach dem BESUCH fragen, nicht nach dem Buchen (24.12.2026): hier
+            // stand created_at -- wer im Dezember fuer Januar buchte, wurde am
+            // naechsten Tag gefragt, wie es war. Und danach nie wieder.
+            'reservations?guest_email=not.is.null'
             + '&review_consent=is.true'
             + '&review_email_sent_at=is.null'
-            + '&created_at=gte.' + encodeURIComponent(von)
-            + '&created_at=lte.' + encodeURIComponent(bis)
-            + '&select=id,restaurant_id,guest_name,guest_email,reservation_date&limit=' + MAX_JE_LAUF
+            + '&reservation_date=gte.' + tagBerlin(jetzt - 3 * 86400000)
+            + '&reservation_date=lt.' + tagBerlin(jetzt)
+            + '&select=id,restaurant_id,guest_name,guest_email,reservation_date,status&limit=' + (MAX_JE_LAUF * 3)
         );
+        // Hier gefiltert statt in der Adresse: kennt die Datenbank einen der
+        // Staende nicht, waere die ganze Abfrage ein 400 und keine Mail ginge raus.
         resis.forEach(function (r) {
+            if (['confirmed', 'seated', 'finished', 'completed'].indexOf(r.status) < 0) return;
             kandidaten.push({
                 tabelle: 'reservations', id: r.id, restaurant_id: r.restaurant_id,
                 name: r.guest_name, mail: r.guest_email, anlass: 'bei Ihrem Besuch'
@@ -196,9 +204,10 @@ exports.handler = async function () {
             + '&review_email_sent_at=is.null'
             + '&created_at=gte.' + encodeURIComponent(von)
             + '&created_at=lte.' + encodeURIComponent(bis)
-            + '&select=id,restaurant_id,customer_name,customer_email&limit=' + MAX_JE_LAUF
+            + '&select=id,restaurant_id,customer_name,customer_email,status&limit=' + (MAX_JE_LAUF * 3)
         );
         orders.forEach(function (o) {
+            if (['cancelled', 'canceled', 'rejected', 'declined'].indexOf(o.status) >= 0) return;
             kandidaten.push({
                 tabelle: 'orders', id: o.id, restaurant_id: o.restaurant_id,
                 name: o.customer_name, mail: o.customer_email, anlass: 'bei Ihrer Bestellung'

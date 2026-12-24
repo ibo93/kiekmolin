@@ -127,7 +127,12 @@ var K = new Function('escapeHtml', 'showToast', 'optionText', 'allergieZeileHtml
     t('Sommerzeit: Berlin-Stunde stimmt (Juli 02:10 UTC = 04 Uhr)', A._test.stundeBerlin(new Date('2026-07-10T02:10:00Z')) === 4, A._test.stundeBerlin(new Date('2026-07-10T02:10:00Z')));
     global.fetch = async function () { return { ok: false, status: 400, text: async function () { return 'column ausverkauft_am does not exist'; } }; };
     var fehlerLog = [], echtError = console.error; console.error = function (m) { fehlerLog.push(m); };
-    var antwort = await A.handler();
+    // Feste Uhrzeit (10 Uhr): vor 4 Uhr nachts tut die Funktion absichtlich
+    // nichts -- mit der echten Uhr war der Test jede Nacht rot (24.12.2026).
+    var EchtDate = Date;
+    global.Date = class extends EchtDate { constructor() { if (arguments.length) super(...arguments); else super('2026-11-10T09:00:00Z'); } };
+    var antwort;
+    try { antwort = await A.handler(); } finally { global.Date = EchtDate; }
     console.error = echtError;
     t('Spalte fehlt: steht im Protokoll, Antwort trotzdem 200', antwort.statusCode === 200 && /Fehler 400: column ausverkauft_am/.test(fehlerLog.join(' ')), JSON.stringify([antwort, fehlerLog]));
     var toml = fs.readFileSync(path.join(KMI, 'netlify.toml'), 'utf8');
