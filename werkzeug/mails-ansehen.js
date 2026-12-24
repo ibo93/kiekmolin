@@ -24,6 +24,7 @@ var MAILS = [
     ['reservierung-bestaetigt', OE.buildReservationEmail(RES, LOKAL, 'confirmed')],
     ['reservierung-abgelehnt', OE.buildReservationEmail(RES, LOKAL, 'cancelled')],
     ['erinnerung', { subject: 'Erinnerung', html: ERI(RES, LOKAL, '18:30') }],
+    ['erinnerung-ich-komme', { subject: 'Bleibt es dabei?', html: ERI(RES, LOKAL, '18:30', { morgen: true, zusage: true }) }],
     ['bestellung-eingegangen', OE.buildEmail(BEST, LOKAL)],
     ['bestellung-angenommen', OE.buildAcceptedEmail(BEST, LOKAL)],
     ['bestellung-neue-zeit', OE.buildZeitEmail(Object.assign({}, BEST, { estimated_minutes: 40 }), LOKAL)],

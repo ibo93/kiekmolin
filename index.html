@@ -11536,6 +11536,8 @@
         .kin-res-da { background: #dbeafe; color: #1e40af; }
         .kin-res-spaet { background: #fee2e2; color: #b91c1c; }
         .kin-res-offen-chip { background: #fff3c4; color: #6b4f00; }
+        .kin-res-zusage { font-size: 14px; color: var(--text-secondary); padding: 0 2px; }
+        .kin-res-zusage b { color: var(--ink-strong); }
         .kin-res-aktion { font-size: 13px; font-weight: 700; color: #735c00; }
         .kin-res-notiz { font-size: 13px; color: #4a3b00; }
         .kin-res-knoepfe { display: flex; gap: 8px; align-items: center; }
@@ -19514,6 +19516,10 @@ window.addEventListener('load', function () {
                                     // mapRestaurant. Der Gast liest "10 % auf die
                                     // Rechnung", und an der Kasse weiss es keiner.
                                     aktion_text: r.aktion_text || '',
+                                    // "Ich komme" (SQL 53). Fehlt die Spalte, ist
+                                    // gefragt=false -> es steht "Bestätigt" wie bisher.
+                                    zugesagt: r.guest_confirmed_at || null,
+                                    gefragt: 'guest_confirmed_at' in r && !!r.reminder_email_sent_at,
                                     // Fuer "Tischzeit" im Detailfenster: vorher war dort
                                     // immer "2 Std" markiert, egal was gespeichert war.
                                     duration: r.duration_minutes || null,
@@ -19839,7 +19845,7 @@ window.addEventListener('load', function () {
                         : res.status === 'pending' ? '<span class="kin-art kin-res-offen-chip">Wartet auf Bestätigung</span>'
                         : res.status === 'finished' ? '<span class="kin-art">Fertig</span>'
                         : resZuSpaet(res, new Date()) ? '<span class="kin-art kin-res-spaet">Zu spät</span>'
-                        : '<span class="kin-art kin-res-ok">Bestätigt</span>';
+                        : resZusageChip(res);
                     var _dauer = parseInt(res.duration, 10) || 0;
                     var _haupt = res.status === 'pending'
                         ? '<button type="button" class="kin-res-bestaetigen" onclick="this.disabled=true; confirmDashReservation(\'' + _id + '\', \'' + _rid + '\'); ' + _schluss + '">Bestätigen</button>'
@@ -36886,11 +36892,11 @@ function showReservationConfirmation(reservation) {
         // hier kein Benachrichtigungs-Knopf. Die Saetze stehen nur da, wenn sie
         // stimmen: den Absage-Link schickt order-email.js sofort mit, wenn eine
         // Adresse da ist; die Erinnerung (reservation-reminder.js) kommt nur fuer
-        // BESTAETIGTE Termine, am Tag selbst zwischen 9 und 11 Uhr, frueestens
-        // 3 Stunden nach der Buchung -- sicher also nur fuer einen spaeteren Tag.
+        // BESTAETIGTE Termine: am Tag vorher ab 17 Uhr, sonst (spaet gebucht) am
+        // Tag selbst vormittags -- sicher also nur fuer einen spaeteren Tag.
         + (reservation.guestEmail
             ? '<p class="kmi-resok-fuss">'
-              + (!isPending && gueltig && String(reservation.date) > localDayStr(new Date()) ? 'Am Tag selbst kommt vormittags eine Erinnerung per E-Mail.<br>' : '')
+              + (!isPending && gueltig && String(reservation.date) > localDayStr(new Date()) ? 'Vorher bekommst du eine Erinnerung per E-Mail.<br>' : '')
               + 'Ändern oder absagen: Link in der Bestätigungs-E-Mail.</p>'
             : '');
 
@@ -50783,8 +50789,8 @@ function buildReservationCard(r) {
 
     // Absagen -- nur bei kommenden, noch nicht stornierten Reservierungen.
     // Bisher konnte der Gast hier nur zuschauen: absagen ging ausschliesslich
-    // über den Link in der Erinnerungs-Mail, und die kommt erst am Tag der
-    // Reservierung zwischen 9 und 11 Uhr. Wer früher absagen wollte, musste
+    // über den Link in der Erinnerungs-Mail, und die kommt erst am Tag vor
+    // der Reservierung ab 17 Uhr. Wer früher absagen wollte, musste
     // anrufen -- und wer am selben Tag kurzfristig bucht, bekam nie einen Link.
     if ((r.status === 'pending' || r.status === 'confirmed') && r.id) {
         html += '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);text-align:right;">' +
@@ -68374,6 +68380,27 @@ function resOffenKarteHtml(r, heute) {
         + '<button type="button" class="kin-text-btn kin-ablehnen" onclick="rejectDashReservation(\'' + r.id + '\', \'' + rid + '\')">Ablehnen …</button>'
         + '</div></article>';
 }
+// HAT DER GAST ZUGESAGT? (24.12.2026, "Ich komme" aus der Erinnerungs-Mail.)
+// 'ja' | 'offen' (gefragt, keine Antwort) | '' (nicht gefragt / nicht bestaetigt)
+function resZusage(r) {
+    if (!r || r.status !== 'confirmed') return '';
+    return r.zugesagt ? 'ja' : (r.gefragt ? 'offen' : '');
+}
+function resZusageChip(r) {
+    var z = resZusage(r);
+    return z === 'ja' ? '<span class="kin-art kin-res-ok">Kommt</span>'
+        : z === 'offen' ? '<span class="kin-art kin-res-offen-chip">Noch keine Antwort</span>'
+        : '<span class="kin-art kin-res-ok">Bestätigt</span>';
+}
+// Ein Satz ueber dem Tag. Leer, solange niemand gefragt wurde.
+function resZusageSatz(liste) {
+    var summe = function (art) { return liste.filter(function (r) { return resZusage(r) === art; }).reduce(function (s, r) { return s + (parseInt(r.persons, 10) || 0); }, 0); };
+    var ja = summe('ja'), offen = summe('offen');
+    if (!ja && !offen) return '';
+    var g = function (n) { return n + (n === 1 ? ' Gast' : ' Gäste'); };
+    return '<div class="kin-res-zusage">' + (ja ? '<b>' + g(ja) + ' zugesagt</b>' : '') + (ja && offen ? ' · ' : '')
+        + (offen ? 'bei ' + (offen === 1 ? '1 Gast' : offen + ' Gästen') + ' fehlt noch die Antwort' : '') + '</div>';
+}
 function resGastZeileHtml(r, jetzt) {
     var spaet = resZuSpaet(r, jetzt);
     var chip, knoepfe;
@@ -68391,8 +68418,9 @@ function resGastZeileHtml(r, jetzt) {
         knoepfe = '<button type="button" class="kin-res-btn" onclick="event.stopPropagation(); resStatusSetzen(\'' + r.id + '\', \'seated\')">Ist da</button>'
             + '<button type="button" class="kin-text-btn kin-ablehnen" onclick="event.stopPropagation(); resStatusSetzen(\'' + r.id + '\', \'no_show\')">Nicht gekommen …</button>';
     } else {
-        chip = '<span class="kin-art kin-res-ok">Bestätigt</span>';
-        knoepfe = '<button type="button" class="kin-res-btn" onclick="event.stopPropagation(); resStatusSetzen(\'' + r.id + '\', \'seated\')">Ist da</button>';
+        chip = resZusageChip(r);
+        knoepfe = (resZusage(r) === 'offen' && r.phone ? '<a class="kin-res-rund" href="tel:' + escapeHtml(String(r.phone)) + '" aria-label="Gast anrufen" onclick="event.stopPropagation()">' + kinSym('tel', false, 20) + '</a>' : '')
+            + '<button type="button" class="kin-res-btn" onclick="event.stopPropagation(); resStatusSetzen(\'' + r.id + '\', \'seated\')">Ist da</button>';
     }
     var gp = (r.phone && typeof gpChipHtml === 'function') ? gpChipHtml({ guest_phone: r.phone, guest_name: r.name }) : '';
     return '<div class="kin-res-gast' + (spaet ? ' spaet' : '') + (r.status === 'finished' ? ' fertig' : '') + '" data-res-id="' + r.id + '" onclick="window.resShowDetails(\'' + r.id + '\')">'
@@ -68489,7 +68517,7 @@ function resHeuteZeichnen() {
     amTag.forEach(function (r) { var k = String(r.time || '').slice(0, 5); if (!gruppen[k]) { gruppen[k] = []; reihe.push(k); } gruppen[k].push(r); });
     var liste = document.getElementById('resTagListe');
     if (liste) {
-        liste.innerHTML = reihe.length ? reihe.map(function (k) {
+        liste.innerHTML = reihe.length ? resZusageSatz(amTag) + reihe.map(function (k) {
             var g = gruppen[k], p = g.reduce(function (s, r) { return s + (parseInt(r.persons, 10) || 0); }, 0);
             return '<div class="kin-res-uhrzeit"><b>' + escapeHtml(k) + '</b><span>' + g.length + (g.length === 1 ? ' Tisch' : ' Tische') + ' · ' + p + ' Gäste</span></div>'
                 + g.map(function (r) { return resGastZeileHtml(r, jetzt); }).join('');
