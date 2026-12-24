@@ -68823,6 +68823,45 @@ function dashZeitenTag(t) {
 }
 window.dashZeitenTag = dashZeitenTag;
 
+// DIE SCHALTER LOESCHTEN SICH SELBST (24.12.2026, Foto von Ibo: Kachel
+// "Steuerung" leer). dashZeichnen holt die echten Schalter (#dashSteuerung)
+// in die Kachel -- und das naechste Neuzeichnen (alle 60 s) warf sie mit
+// box.innerHTML weg. Danach gab es weder "Online-Reservierungen" noch
+// "Betriebsferien · Ausgebucht", bis man die Seite neu lud. Darum vor JEDEM
+// Leeren zurueck an den alten Platz.
+var _dashSteuerungHeim = null;
+function dashSteuerungParken() {
+    var st = document.getElementById('dashSteuerung');
+    if (!st) return;
+    var box = document.getElementById('kinDash');
+    if (box && box.contains(st)) { if (_dashSteuerungHeim) _dashSteuerungHeim.appendChild(st); }
+    else _dashSteuerungHeim = st.parentElement;
+}
+// Tippt der Wirt gerade in der Steuerung (Datum), wird nicht umgezogen --
+// das Umhaengen naehme ihm das Feld unter dem Finger weg.
+function dashSteuerungInArbeit() {
+    var st = document.getElementById('dashSteuerung'), a = document.activeElement;
+    return !!(st && a && a !== document.body && st.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));
+}
+function dashSteuerungEinsetzen() {
+    // Die bestehende Steuerung (echte Schalter) in die Kachel umziehen.
+    var st = document.getElementById('dashSteuerung'), slot = document.getElementById('kinDashSteuerSlot');
+    if (st && slot) {
+        slot.appendChild(st);
+        // Betriebsferien und "Ausgebucht" werden selten gebraucht: zugeklappt
+        // hinter einem Link (Entwurf). Weg ist nichts.
+        var ferien = document.getElementById('vacationFrom'), ausg = document.getElementById('ausgebuchtBlock');
+        var fb = ferien && ferien.parentElement && ferien.parentElement.parentElement;
+        [fb, ausg].forEach(function (b) { if (b) b.classList.add('kin-dash-mehrblock'); });
+        if (!document.getElementById('kinDashMehrLink')) {
+            var l = document.createElement('button');
+            l.type = 'button'; l.id = 'kinDashMehrLink'; l.className = 'kin-dash-link';
+            l.textContent = 'Betriebsferien · Ausgebucht ›';
+            l.onclick = function () { var o = st.classList.toggle('kin-dash-mehr-offen'); l.textContent = o ? 'Weniger ‹' : 'Betriebsferien · Ausgebucht ›'; };
+            st.appendChild(l);
+        }
+    }
+}
 function dashZeichnen(M, extra) {
     var box = document.getElementById('kinDash');
     if (!box) return;
@@ -68938,24 +68977,9 @@ function dashZeichnen(M, extra) {
     var reihe5 = '<div class="kin-dash-reihe zwei">' + sitzKarte(extra && extra.sitz) + '</div>';
     var kopf = '<div class="kin-dash-leiste"><span class="kin-dash-titel">Dashboard</span>'
         + '<button type="button" class="kin-dash-tabknopf" aria-pressed="false" onclick="var d=document.getElementById(\'kinDash\'); this.setAttribute(\'aria-pressed\', d.classList.toggle(\'tabellen\') ? \'true\' : \'false\');">Als Tabelle</button></div>';
+    dashSteuerungParken();
     box.innerHTML = kopf + '<div class="kin-dash-reihe oben">' + hero + jetztHtml + '</div>' + kpis + reihe1 + reihe2 + reihe3 + reihe4 + reihe5;
-    // Die bestehende Steuerung (echte Schalter) in die Kachel umziehen.
-    var st = document.getElementById('dashSteuerung'), slot = document.getElementById('kinDashSteuerSlot');
-    if (st && slot) {
-        slot.appendChild(st);
-        // Betriebsferien und "Ausgebucht" werden selten gebraucht: zugeklappt
-        // hinter einem Link (Entwurf). Weg ist nichts.
-        var ferien = document.getElementById('vacationFrom'), ausg = document.getElementById('ausgebuchtBlock');
-        var fb = ferien && ferien.parentElement && ferien.parentElement.parentElement;
-        [fb, ausg].forEach(function (b) { if (b) b.classList.add('kin-dash-mehrblock'); });
-        if (!document.getElementById('kinDashMehrLink')) {
-            var l = document.createElement('button');
-            l.type = 'button'; l.id = 'kinDashMehrLink'; l.className = 'kin-dash-link';
-            l.textContent = 'Betriebsferien · Ausgebucht ›';
-            l.onclick = function () { var o = st.classList.toggle('kin-dash-mehr-offen'); l.textContent = o ? 'Weniger ‹' : 'Betriebsferien · Ausgebucht ›'; };
-            st.appendChild(l);
-        }
-    }
+    dashSteuerungEinsetzen();
 }
 
 // Gewaehlter Zeitraum: nur eine Bequemlichkeit dieses Geraets, darum
@@ -68979,7 +69003,7 @@ async function dashLaden() {
     // rund 400 Mal). Nach dem Anmelden wird das Dashboard ohnehin neu gezeichnet.
     if (typeof currentAdmin === 'undefined' || !currentAdmin) return;
     var rid = getControlRestaurantId();
-    if (!rid) { box.innerHTML = '<div class="kin-dash-wenig">Bitte oben ein Restaurant wählen.</div>'; return; }
+    if (!rid) { dashSteuerungParken(); box.innerHTML = '<div class="kin-dash-wenig">Bitte oben ein Restaurant wählen.</div>'; return; }
     var Z = dashZeitraumWahl();
     // So weit zurueck, dass Zeitraum UND der gleich lange davor drin sind
     // (12 Monate: zwei Jahre). Nie weniger als 63 Tage -- die 8 Wochen der
@@ -69025,13 +69049,16 @@ async function dashLaden() {
         dashZeichnen(M, { restaurant: r, technik: tech, sitz: e[6] });
     } catch (err) {
         // Nicht still leer (Regel 6): ein leeres Dashboard saehe aus wie "nichts los".
+        dashSteuerungParken();
         box.innerHTML = '<div class="kmi-stand fehler" role="alert"><span><b>Dashboard nicht geladen</b> (' + escapeHtml(String(err && err.message || err)) + '). Es kann etwas los sein.</span>'
-            + '<button type="button" onclick="dashLaden()">Nochmal versuchen</button></div>';
+            + '<button type="button" onclick="dashLaden()">Nochmal versuchen</button></div>'
+            + '<section class="kin-dash-karte" id="kinDashSteuerSlot"><div class="kin-dash-kartenkopf"><div><h3>Steuerung</h3></div></div></section>';
+        dashSteuerungEinsetzen();
     }
 }
 window.dashLaden = dashLaden;
 setInterval(function () {
-    try { var s = document.getElementById('sectionDashboard'); if (s && s.classList.contains('active') && !document.hidden) dashLaden(); } catch (e) {}
+    try { var s = document.getElementById('sectionDashboard'); if (s && s.classList.contains('active') && !document.hidden && !dashSteuerungInArbeit()) dashLaden(); } catch (e) {}
 }, 60000);
 
 function dashKasse() {
