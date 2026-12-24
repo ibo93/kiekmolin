@@ -16588,6 +16588,57 @@
 .dark-mode .ha-aktion { background: #fed65b; color: #00251e; } /* Gold bleibt Gold: es heisst Aktion */
 </style>
 <style>
+/* DEIN KORB WARTET + WAS KOENNEN GAESTE GERADE (24.12.2026) */
+.korb-wartet h3 { margin: 0; font: 800 18px/1.25 Epilogue, sans-serif; color: inherit; }
+.korb-wartet { background: #ffffff; color: #00251e; border: 1px solid rgba(0,61,51,0.1); border-radius: 26px; padding: 20px; margin: 0 20px 24px; max-width: 520px; box-sizing: border-box; }
+.korb-wartet .korb-kopf { display: flex; align-items: center; gap: 12px; }
+.korb-wartet .korb-kopf > .material-symbols-outlined { flex: none; width: 48px; height: 48px; border-radius: 50%; background: #fed65b; color: #00251e; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.korb-wartet p { margin: 2px 0 0; font: 400 14px/1.4 Inter, sans-serif; color: #404946; }
+.korb-wartet ul { list-style: none; margin: 14px 0 16px; padding: 14px 0 0; border-top: 1px solid #dfe6e3; display: grid; gap: 10px; font: 400 15px/1.4 Inter, sans-serif; }
+.korb-wartet li { display: flex; justify-content: space-between; gap: 16px; }
+.korb-wartet li span { min-width: 0; overflow-wrap: anywhere; }
+.korb-wartet li b { white-space: nowrap; font-weight: 700; }
+.korb-wartet li.summe { border-top: 1px solid #dfe6e3; padding-top: 12px; margin-top: 2px; }
+.dark-mode .korb-wartet li.summe { border-color: rgba(255,255,255,0.12); }
+.korb-wartet li.summe, .korb-wartet li.summe b { font: 800 18px/1.3 Epilogue, sans-serif; }
+.korb-weiter { width: 100%; min-height: 52px; border: 0; border-radius: 9999px; background: #003d33; color: #ffffff; font: 700 16px Epilogue, sans-serif; cursor: pointer; }
+.korb-weiter:disabled { opacity: 0.65; }
+.korb-weg { width: 100%; min-height: 44px; margin-top: 4px; border: 0; background: transparent; color: #404946; font: 600 14px Inter, sans-serif; cursor: pointer; }
+.dark-mode .korb-wartet { background: #1b211f; color: #e8f1ed; border-color: rgba(255,255,255,0.1); }
+.dark-mode .korb-wartet p, .dark-mode .korb-weg { color: #b7c4bf !important; }
+.dark-mode .korb-wartet .korb-kopf > .material-symbols-outlined, .dark-mode .korb-weiter { background: #fed65b !important; color: #00251e !important; }
+.dark-mode .korb-wartet ul { border-color: rgba(255,255,255,0.12); }
+
+.kin-gast { background: #ffffff; color: #00251e; border-radius: 24px; padding: 18px; }
+.kin-gast h3 { margin: 0 0 12px; font: 800 18px/1.25 Epilogue, sans-serif; color: inherit; }
+.kin-gast-reihe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kin-gast-zeile { background: #f0f6f3; border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; }
+.kin-gast-kopf { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 32px; }
+.kin-gast-kopf b { flex: 1; min-width: 0; font: 700 16px/1.3 Epilogue, sans-serif; }
+.kin-gast-punkt { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #15803d; }
+.kin-gast-zeile p { margin: 2px 0 0; font: 400 14px/1.45 Inter, sans-serif; color: #404946; }
+.kin-gast-zeile.zu { background: #fdeee4; }
+.kin-gast-zeile.zu .kin-gast-punkt { background: #c2410c; }
+.kin-gast-zeile.warnung { background: #fff6da; }
+.kin-gast-zeile.warnung .kin-gast-punkt { background: #b97a00; }
+.kin-gast-zeile.neutral { background: #f3f4f5; }
+.kin-gast-zeile.neutral .kin-gast-punkt { background: #6f7976; }
+.kin-gast-schalter { flex: none; width: 60px; height: 44px; margin: -6px -4px -6px 0; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.kin-gast-schalter i { display: block; width: 52px; height: 30px; border-radius: 99px; background: #15703a; position: relative; }
+.kin-gast-schalter i::after { content: ''; position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ffffff; }
+.kin-gast-knopf { margin-top: 10px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 9999px; background: #003d33; color: #ffffff; font: 700 15px Epilogue, sans-serif; cursor: pointer; }
+.kin-gast button:disabled { opacity: 0.55; }
+.kin-gast-unklar { margin: 0; font: 600 14px/1.5 Inter, sans-serif; color: #9a3412; }
+@media (max-width: 899px) { .kin-gast-reihe { grid-template-columns: 1fr; } .kin-gast-knopf { width: 100%; } }
+.dark-mode .kin-gast { background: #1b211f; color: #e8f1ed; }
+.dark-mode .kin-gast-zeile { background: #243029; }
+.dark-mode .kin-gast-zeile p { color: #c0ccc7; }
+.dark-mode .kin-gast-zeile.zu { background: #47291b; }
+.dark-mode .kin-gast-zeile.warnung { background: #403515; }
+.dark-mode .kin-gast-zeile.neutral { background: #2a302e; }
+.dark-mode .kin-gast-knopf { background: #fed65b !important; color: #00251e !important; }
+.dark-mode .kin-gast-unklar { color: #fdba74; }
+
 /* FEINSCHLIFF (24.12.2026) ----------------------------------------------
    Ibo: "noch tiefer rein nach Fehlern, Design und Technik". Gemessen in
    Chromium an 47 Ansichten, Handy und PC, hell und dunkel. Im Dunkelmodus
@@ -18392,6 +18443,9 @@ window.addEventListener('load', function () {
                 </section>
             </div>
         </section>
+
+        <!-- DEIN KORB WARTET (24.12.2026): gefuellt von korbHinweisZeigen(). -->
+        <section id="korbWartet" class="korb-wartet" aria-labelledby="korbWartetTitel" style="display:none;"></section>
 
         <!-- JETZT GEOEFFNET (06.10.2026): was ein Gast zuerst wissen will, ohne zu
              suchen -- wer hat jetzt offen, wo laeuft gerade eine Aktion. -->
@@ -33529,6 +33583,7 @@ function renderRestaurants(filter) {
 
     // Nächsten freien Slot async laden für jede Card
     loadNextFreeSlots(container);
+    try { korbHinweisZeigen(); } catch (e) { console.warn('Korb-Hinweis:', e && e.message); }
 
     // Hero-Banner Bild aktualisieren
     updateHeroBannerImage();
@@ -35736,7 +35791,7 @@ async function urlaubSchreiben(restId, eintrag) {
     var appR = APP_DATA.restaurants ? APP_DATA.restaurants.find(function (r) { return r.id === restId; }) : null;
     if (appR) appR.features = neu;
     // Alle Stellen, an denen der Urlaub steht, auf denselben Stand.
-    try { updateVacationUI(neu); } catch (e) {}
+    try { updateVacationUI(neu); gastStandNeu(); } catch (e) {}
     try { urlaubFelderZeigen(neu, 'wUrlaub'); urlaubFelderZeigen(neu, 'formUrlaub'); } catch (e) {}
     return neu;
 }
@@ -41690,7 +41745,7 @@ async function ausgebuchtSpeichern(neu, weg, lokal) {
         if (!Array.isArray(zeilen) || !zeilen.length) throw new Error('keine Berechtigung – nichts gespeichert');
         var appR = APP_DATA.restaurants ? APP_DATA.restaurants.find(function (r) { return r.id === restId; }) : null;
         if (appR) appR.features = zeilen[0].features || features;
-        if (!lokal || lokal === getControlRestaurantId()) ausgebuchtUI(zeilen[0].features || features);
+        if (!lokal || lokal === getControlRestaurantId()) { ausgebuchtUI(zeilen[0].features || features); gastStandNeu(); }
         showToast(neu ? 'Eingetragen: ' + ausgebuchtText(neu).replace(/ ausgebucht$/, '') + ' ausgebucht' : 'Zeitraum gelöscht – Gäste können wieder reservieren', 'success');
         return true;
     } catch (err) {
@@ -41884,6 +41939,7 @@ async function toggleFeature(feature) {
         // APP_DATA aktualisieren
         var appR = APP_DATA.restaurants ? APP_DATA.restaurants.find(function(r) { return r.id === restId; }) : null;
         if (appR) appR.features = features;
+        gastStandNeu();
 
         if (feature === 'auto_confirm') {
             showToast(label + (wasEnabled ? ' deaktiviert — Reservierungen müssen manuell bestätigt werden' : ' aktiviert — Reservierungen werden sofort bestätigt'), wasEnabled ? 'warning' : 'success');
@@ -46045,6 +46101,7 @@ function endGroupOrder() {
         });
     });
     renderCartItems();
+    updateCartBadges();
     closeModal('groupOrderModal');
     showToast('Alle Items im Warenkorb! Jetzt zur Kasse gehen.', 'success');
     cancelGroupOrder(true);
@@ -56483,7 +56540,7 @@ document.addEventListener('error', function(e) {
             <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 10px; color: var(--text-primary);">7. Welche Daten wir verarbeiten</h3>
             <p style="margin-bottom: 8px;"><strong>Bestellungen:</strong> Name, Kontaktdaten, Bestelldetails, Lieferadresse – zur Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO).</p>
             <p style="margin-bottom: 8px;"><strong>Reservierungen:</strong> Name, Telefonnummer, Personenzahl, Datum/Uhrzeit – zur Vertragserfüllung und Weitergabe an das gewählte Restaurant.</p>
-            <p style="margin-bottom: 8px;"><strong>Lokale Speicherung:</strong> Einstellungen wie Dark Mode, Sprache und Favoriten werden ausschließlich lokal auf Ihrem Gerät (localStorage) gespeichert.</p>
+            <p style="margin-bottom: 8px;"><strong>Lokale Speicherung:</strong> Einstellungen wie Dark Mode, Sprache und Favoriten sowie ein angefangener Warenkorb (höchstens bis zur folgenden Nacht) werden ausschließlich lokal auf Ihrem Gerät (localStorage) gespeichert.</p>
             <p style="margin-bottom: 8px;"><strong>Push-Benachrichtigungen:</strong> Nur nach Ihrer ausdrücklichen Zustimmung. Sie können diese jederzeit in den Browser-Einstellungen widerrufen.</p>
             <p style="margin-bottom: 16px;"><strong>Bewertungsanfrage:</strong> Wenn Sie beim Bestellen oder Reservieren das entsprechende Häkchen setzen, fragen wir Sie einmalig per E-Mail, wie es war – 18 bis 72 Stunden danach, genau eine Nachricht, danach nichts weiter. Rechtsgrundlage: Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO und § 7 Abs. 2 Nr. 3 UWG. Ohne dieses Häkchen erhalten Sie keine solche Nachricht. Widerruf jederzeit an info@kiekmolin.de.</p>
 
@@ -59321,6 +59378,9 @@ async function openMenuModal(restaurantId) {
         menuKarteCacheLeeren();
         window._menuCacheRid = restaurantId;
     }
+
+    // Liegt fuer dieses Lokal noch ein Korb von vorhin da? Dann ist er wieder drin.
+    korbZurueckholen(restaurant.id);
 
     // Kategorien, Items und Beliebtheit PARALLEL laden (schneller!)
     window._menuItemsPreloaded = false;
@@ -62312,14 +62372,12 @@ function changeItemQty(delta) {
 function calculateItemPrice() {
     let price = currentMenuItem.base_price || currentMenuItem.price || 0;
 
-    currentItemOptions.forEach(opt => {
-        if (opt.price_type === 'replace') {
-            price = opt.price;
-        } else if (opt.price_type === 'add') {
-            // Mit Menge: 2x Kaese kostet zweimal.
-            price += optionAufpreis(opt);
-        }
-    });
+    // ERST die Groesse, DANN die Extras (24.12.2026). In einem Durchgang zaehlte
+    // die Reihenfolge des Tippens: erst Extra-Kaese, dann "gross" -- und die
+    // Groesse ueberschrieb den Aufpreis. Der Kaese war umsonst.
+    currentItemOptions.forEach(opt => { if (opt.price_type === 'replace') price = opt.price; });
+    // Mit Menge: 2x Kaese kostet zweimal.
+    currentItemOptions.forEach(opt => { if (opt.price_type === 'add') price += optionAufpreis(opt); });
 
     return price;
 }
@@ -63470,6 +63528,180 @@ async function loadMenuOptionGroups(restId) {
 
 // ===== END ADMIN OPTIONS =====
 
+// DEIN KORB WARTET (24.12.2026, Entwurf "Dein Korb wartet")
+//
+// Der Korb lebte nur im Arbeitsspeicher: Seite zu, Anruf dazwischen, Handy
+// raeumt auf -- und alles war weg. Jetzt liegt er auf DIESEM Geraet, bis
+// 4 Uhr nachts. Beim Zurueckholen kommt die Karte frisch aus der Datenbank:
+// was es nicht mehr gibt, faellt raus, und der Gast erfaehrt es.
+//
+// Nicht gemerkt wird am Tisch (QR) und beim Vorbestellen zur Reservierung:
+// da haengt der Korb an etwas, das nach dem Neuladen fehlt.
+var KORB_SCHLUESSEL = 'kmi_korb';
+var _korbWarVoll = false;      // erst dann darf ein leerer Korb das Gemerkte loeschen
+var _korbHolt = null;
+function korbBis(jetzt) {
+    var d = new Date(jetzt || Date.now());
+    if (d.getHours() >= 4) d.setDate(d.getDate() + 1);
+    d.setHours(4, 0, 0, 0);
+    return d.getTime();
+}
+function korbMerken() {
+    try {
+        if (!orderCart.length) {
+            if (_korbWarVoll) { localStorage.removeItem(KORB_SCHLUESSEL); _korbWarVoll = false; korbHinweisZeigen(); }
+            return;
+        }
+        _korbWarVoll = true;
+        if (window._qrDineIn || window._resVorbest) { localStorage.removeItem(KORB_SCHLUESSEL); korbHinweisZeigen(); return; }
+        var von = korbGehoertZu();
+        if (!von || !von.id) return;
+        localStorage.setItem(KORB_SCHLUESSEL, JSON.stringify({ v: 1, rid: von.id, name: von.name, bis: korbBis(), posten: orderCart }));
+        korbHinweisZeigen();
+    } catch (e) { console.warn('Korb nicht gemerkt:', e && e.message); }
+}
+function korbGemerkt(jetzt) {
+    try {
+        var k = JSON.parse(localStorage.getItem(KORB_SCHLUESSEL) || 'null');
+        if (!k || k.v !== 1 || !k.rid || !Array.isArray(k.posten) || !k.posten.length) return null;
+        if (!(k.bis > (jetzt || Date.now()))) { localStorage.removeItem(KORB_SCHLUESSEL); return null; }
+        return k;
+    } catch (e) { return null; }
+}
+function korbVergessen() {
+    try { localStorage.removeItem(KORB_SCHLUESSEL); } catch (e) {}
+    korbHinweisZeigen();
+}
+// Gemerkte Positionen gegen die frische Karte halten. Gibt zurueck, was
+// bleibt, und Saetze fuer den Gast zu allem, was sich geaendert hat.
+function korbAbgleichen(posten, karte) {
+    var saetze = [], bleibt = [], vergeben = {};
+    var norm = function (t) { return String(t || '').replace(/\s*\([^()]*\)\s*$/, '').toLowerCase().trim(); };
+    posten.forEach(function (alt) {
+        var p = Object.assign({}, alt), name = p.name || 'Ein Gericht';
+        var mi = karte.filter(function (m) { return p.menu_item_id ? m.id === p.menu_item_id : norm(m.name) === norm(p.name); })[0];
+        var aus = !mi || mi.is_available === false || (mi.daily_limit > 0 && (mi.daily_sold || 0) >= mi.daily_limit);
+        if (aus) { saetze.push(name + ' gibt es gerade nicht.'); return; }
+        var menge = parseInt(p.quantity, 10) || 1, rest = parseInt(mi.portionen_rest, 10);
+        if (rest >= 0) {
+            var frei = rest - (vergeben[mi.id] || 0);
+            if (frei <= 0) { saetze.push(name + ' gibt es gerade nicht.'); return; }
+            if (menge > frei) { menge = frei; saetze.push('Von ' + name + ' gibt es nur noch ' + rest + '.'); }
+            vergeben[mi.id] = (vergeben[mi.id] || 0) + menge;
+        }
+        var einzel = p.unit_price != null ? Number(p.unit_price) : (Number(p.total_price) || 0) / (parseInt(p.quantity, 10) || 1);
+        var opts = Array.isArray(p.selected_options) ? p.selected_options : [];
+        var groesse = opts.filter(function (o) { return o && o.group === 'item_sizes'; })[0];
+        var ersetzt = opts.some(function (o) { return o && o.price_type === 'replace'; });
+        // Aktionspreis und Nachbestelltes (Extras ohne eigenen Preis) bleiben, wie sie waren.
+        var rechenbar = p.menu_item_id && !/\(Aktionspreis\)$/.test(name) && opts.every(function (o) { return o && o.price_type; });
+        if (rechenbar) {
+            var neu = einzel;
+            if (groesse) {
+                var g = (Array.isArray(mi.sizes) ? mi.sizes : []).filter(function (x) { return (x.name || '') === groesse.option; })[0];
+                if (!g) { saetze.push(name + ' (' + groesse.option + ') gibt es nicht mehr.'); return; }
+                var gp = parseFloat(g.price) || Number(groesse.price);
+                neu = einzel + gp - Number(groesse.price);
+                p.selected_options = opts.map(function (o) { return o === groesse ? Object.assign({}, o, { price: gp }) : o; });
+            } else if (!ersetzt) {
+                neu = opts.reduce(function (sum, o) { return sum + optionAufpreis(o); }, Number(mi.base_price || mi.price) || 0);
+            }
+            if (Math.abs(neu - einzel) > 0.005) saetze.push(name + ' kostet jetzt ' + formatPrice(neu) + '.');
+            einzel = neu;
+        }
+        p.quantity = menge; p.unit_price = einzel; p.total_price = einzel * menge;
+        bleibt.push(p);
+    });
+    return { posten: bleibt, saetze: saetze.filter(function (x, i) { return saetze.indexOf(x) === i; }) };
+}
+// Holt den Korb zurueck, sobald die Karte dieses Lokals offen ist.
+// true = liegt drin, false = nichts zu holen, null = Karte nicht erreichbar.
+function korbZurueckholen(rid) {
+    if (_korbHolt) return _korbHolt;
+    var k = korbGemerkt();
+    if (!k || k.rid !== rid || orderCart.length || window._nurKarte || window._qrDineIn || window._resVorbest) return Promise.resolve(false);
+    _korbHolt = (async function () {
+        try {
+            var res = await sbRead(SUPABASE_URL + '/rest/v1/menu_items?restaurant_id=eq.' + encodeURIComponent(rid) + '&select=*',
+                { headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken() } });
+            var karte = res.ok ? await res.json() : null;
+            if (!Array.isArray(karte) || !karte.length) return null;
+            // Waehrend des Ladens weitergezogen oder schon selbst etwas gewaehlt? Dann nicht dazwischenfunken.
+            if (orderCart.length || !currentOrderRestaurant || currentOrderRestaurant.id !== rid) return false;
+            var erg = korbAbgleichen(k.posten, karte);
+            orderCart = erg.posten;
+            _korbWarVoll = true;
+            updateCartBadges();
+            if (typeof renderCartItems === 'function') renderCartItems();
+            if (erg.saetze.length) showToast(erg.saetze.join(' '), 'info');
+            else showToast('Dein Korb ist noch da.', 'success');
+            return orderCart.length > 0;
+        } catch (e) { console.warn('Korb nicht geholt:', e && e.message); return null; }
+        finally { _korbHolt = null; }
+    })();
+    return _korbHolt;
+}
+function korbLokal(k) { return ((APP_DATA && APP_DATA.restaurants) || []).filter(function (r) { return r.id === k.rid; })[0] || null; }
+// Warum hier gerade nicht bestellt werden kann ('' = kann).
+function korbSperrgrund(r) {
+    if ((r.features || []).indexOf('no_ordering') >= 0 || zahlsperreBestellenAus(r)) return 'Nimmt gerade keine Online-Bestellungen an.';
+    var f = getVacationInfo(r);
+    return f && f.active ? 'Hat bis ' + f.toNice + ' geschlossen.' : '';
+}
+async function korbFortsetzen() {
+    var k = korbGemerkt(), knopf = document.getElementById('korbWeiter');
+    if (!k) { korbHinweisZeigen(); return; }
+    if (knopf) { knopf.disabled = true; knopf.textContent = 'Wird geprüft …'; }
+    try {
+        // Beim Speichern unklar geblieben? Erst nachsehen, sonst bezahlt der Gast zweimal.
+        var offen = null;
+        try { offen = JSON.parse(localStorage.getItem('kmi_offene_bestellung') || 'null'); } catch (e) {}
+        if (offen && offen.restaurant_id === k.rid && offen.nummer) {
+            var befund = await _bestellungNachpruefen(offen.nummer);
+            if (befund === 'da') {
+                try { localStorage.removeItem('kmi_offene_bestellung'); } catch (e) {}
+                korbLeerenGefragt();
+                showToast('Deine Bestellung ' + offen.nummer + ' ist schon angekommen. Du musst nichts mehr tun.', 'success');
+                return;
+            }
+            if (befund !== 'weg' && !await kinConfirm('Deine letzte Bestellung war nicht sicher angekommen, und das ist gerade nicht prüfbar.\n\nRuf am besten kurz im Lokal an, bevor du nochmal bestellst. Trotzdem weiter?')) return;
+        }
+        await openMenuModal(k.rid);
+        var da = await korbZurueckholen(k.rid);
+        if (da || orderCart.length) openCartPanel();
+        else if (da === null) showToast('Die Karte ist gerade nicht erreichbar. Dein Korb bleibt gespeichert.', 'error');
+    } finally {
+        if (knopf) { knopf.disabled = false; knopf.textContent = 'Weiter bestellen'; }
+    }
+}
+function korbHinweisZeigen() {
+    var box = document.getElementById('korbWartet');
+    if (!box) return;
+    var k = korbGemerkt(), r = k && korbLokal(k);
+    // Lokal (noch) nicht geladen: abwarten, renderRestaurants ruft wieder her.
+    if (!k || !r) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    var grund = korbSperrgrund(r), offen = checkIfOpen(r), ab = offen ? '' : getOpeningTimeToday(r);
+    var stand = grund || (offen ? 'offen bis ' + getClosingTimeToday(r) : ab ? 'öffnet heute um ' + ab : 'gerade geschlossen');
+    var summe = 0, zeilen = k.posten.map(function (p) {
+        summe += Number(p.total_price) || 0;
+        return '<li><span>' + (parseInt(p.quantity, 10) || 1) + ' × ' + escapeHtml(p.name || '') + '</span><b>' + formatPrice(p.total_price) + '</b></li>';
+    });
+    var mehr = zeilen.length > 4 ? '<li><span>und ' + (zeilen.length - 3) + ' weitere</span></li>' : '';
+    if (mehr) zeilen = zeilen.slice(0, 3);
+    var html = '<div class="korb-kopf"><span class="material-symbols-outlined" aria-hidden="true">shopping_bag</span><div><h3 id="korbWartetTitel">Dein Korb wartet</h3><p>' + escapeHtml(r.name || k.name || '') + ' · ' + escapeHtml(stand) + '</p></div></div>'
+        + '<ul>' + zeilen.join('') + mehr + '<li class="summe"><span>Summe</span><b>' + formatPrice(summe) + '</b></li></ul>'
+        + (grund ? '' : '<button type="button" id="korbWeiter" class="korb-weiter" onclick="korbFortsetzen()">Weiter bestellen</button>')
+        + '<button type="button" class="korb-weg" onclick="korbLeerenGefragt()">Korb leeren</button>';
+    if (box.dataset.stand !== html || !box.innerHTML) { box.innerHTML = html; box.dataset.stand = html; }
+    box.style.display = '';
+}
+function korbLeerenGefragt() {
+    orderCart = [];
+    updateCartBadges();
+    korbVergessen();
+}
+window.korbFortsetzen = korbFortsetzen; window.korbLeerenGefragt = korbLeerenGefragt; window.korbHinweisZeigen = korbHinweisZeigen;
+
 // Cart Badges aktualisieren
 // Kurzes Hüpfen, wenn sich die Zahl erhöht hat.
 //
@@ -63487,6 +63719,7 @@ function _korbHuepfen(el, zahl) {
 }
 
 function updateCartBadges() {
+    korbMerken();
     const count = orderCart.reduce((sum, item) => sum + item.quantity, 0);
     const total = orderCart.reduce((sum, item) => sum + item.total_price, 0);
 
@@ -64024,9 +64257,7 @@ function speichereCartNotiz(itemId) {
     var pos = orderCart.filter(function (i) { return String(i.id) === String(itemId); })[0];
     if (!pos) return;
     pos.notes = text;
-    // Hier stand ein Aufruf von saveCartToStorage. Die Funktion existiert
-    // nicht, und der Warenkorb wird ueberhaupt nicht gespeichert -- er lebt
-    // nur im Arbeitsspeicher. Der Aufruf hat nie etwas getan.
+    korbMerken();
     renderCartItems();
     showToast(text ? 'Notiz gespeichert' : 'Notiz entfernt', 'success');
 }
@@ -69119,6 +69350,122 @@ function dashSteuerungEinsetzen() {
         }
     }
 }
+// WAS KOENNEN GAESTE GERADE? (24.12.2026, Entwurf "Schalter fuer den Wirt")
+//
+// Bei der Greetsieler Boerse stand der ganze Dezember auf "ausgebucht", und
+// niemand sah es: der Eintrag lag zugeklappt unter "Steuerung". Jetzt steht
+// ganz oben, ob Gaeste reservieren und bestellen koennen -- und wenn nicht,
+// WARUM. Eine reine Rechnung, damit der Test sie pruefen kann.
+function gastStand(r, res, heute) {
+    heute = heute || todayStrLocal();
+    var f = r.features || [], ferien = getVacationInfo(r), zu = !!(ferien && ferien.active);
+    var ferienText = zu ? (ferien.from === ferien.to ? 'heute geschlossen' : 'Betriebsferien bis ' + ferien.toNice) : '';
+    var aus = ausgebuchtZeitraeume(r, heute), jetzt = aus.filter(function (z) { return z.von <= heute; }), spaeter = aus.filter(function (z) { return z.von > heute; });
+    var tagZu = (res || []).some(function (x) { return x.status === 'blocked' && !x.table_id && x.reservation_date === heute && String(x.reservation_time || '').slice(0, 5) === '00:00'; });
+    var spanne = function (z) { return z.von === z.bis ? ausgebuchtDatum(z.von) : ausgebuchtDatum(z.von) + ' bis ' + ausgebuchtDatum(z.bis); };
+    var sieht = ausgebuchtTelefon(r) ? ' Gäste sehen nur eure Telefonnummer.' : ' Gäste können sich nur auf die Warteliste setzen.';
+    var R = { art: 'reservations', offen: false, titel: 'Reservieren: zu' }, B = { art: 'ordering', offen: false, titel: 'Bestellen: zu' }, O = { art: 'zeiten', offen: true };
+
+    if (zahlsperreReservierenAus(r)) R.text = 'Gesperrt wegen einer offenen Rechnung.';
+    else if (zu) R.text = 'Wegen: ' + ferienText + '.';
+    else if (f.indexOf('no_reservations') >= 0) { R.text = 'Online-Reservierungen sind ausgeschaltet.'; R.knopf = 'Einschalten'; }
+    else if (jetzt.length) {
+        R.titel = 'Reservieren: ausgebucht';
+        R.text = 'Eingetragen: ' + jetzt.map(spanne).join(', ') + '.' + sieht;
+        // Ein ausgebuchter Abend (Silvester) kommt aus dem Kontingent, nicht aus einem Eintrag.
+        if (jetzt.some(function (z) { return !z.titel; })) R.knopf = 'Wieder freigeben';
+    } else if (tagZu) { R.titel = 'Reservieren: heute zu'; R.text = 'Der ganze Tag ist gesperrt.'; R.knopf = 'Sperrung ansehen'; R.ziel = 'sperrung'; }
+    else {
+        R.offen = true; R.titel = 'Reservieren: offen';
+        R.text = spaeter.length ? 'Aber ausgebucht: ' + spanne(spaeter[0]) + (spaeter.length > 1 ? ' und ' + (spaeter.length - 1) + ' weitere' : '') + '.' : 'Gäste können online einen Tisch buchen.';
+        if (spaeter.length) { R.warnung = true; R.knopf = 'Zeiträume ansehen'; R.ziel = 'sperrung'; }
+    }
+
+    if (zahlsperreBestellenAus(r)) B.text = 'Gesperrt wegen einer offenen Rechnung.';
+    else if (zu) B.text = 'Wegen: ' + ferienText + '.';
+    else if (f.indexOf('no_ordering') >= 0) { B.text = 'Online-Bestellungen sind ausgeschaltet. Gäste sehen nur die Karte.'; B.knopf = 'Einschalten'; }
+    else {
+        var arten = [['abholung', 'Abholung'], ['lieferung', 'Lieferung'], ['hier_essen', 'Hier essen']].filter(function (a) { return f.indexOf(a[0]) >= 0; }).map(function (a) { return a[1]; });
+        B.offen = true; B.titel = 'Bestellen: offen'; B.text = arten.length ? arten.join(', ') : 'Gäste können online bestellen.';
+    }
+
+    var auf = checkIfOpen(r), ab = getOpeningTimeToday(r);
+    if (r.is_active === false) { O.offen = false; O.titel = 'Für Gäste unsichtbar'; O.text = 'Das Lokal ist ausgeblendet. Gäste finden es nicht.'; }
+    else if (zu) { O.offen = false; O.titel = ferien.from === ferien.to ? 'Heute geschlossen' : 'Betriebsferien'; O.text = ferien.from === ferien.to ? 'Morgen ist automatisch wieder offen.' : 'Bis ' + ferien.toNice + '.'; O.knopf = ferien.from === ferien.to ? 'Doch öffnen' : 'Ferien beenden'; O.ziel = 'ferien'; }
+    else { O.neutral = !auf; O.titel = auf ? 'Geöffnet bis ' + getClosingTimeToday(r) : ab ? 'Öffnet heute um ' + ab : 'Jetzt geschlossen'; O.text = ferien ? 'Betriebsferien ab ' + ausgebuchtDatum(ferien.from) + '.' : 'Nach euren Öffnungszeiten.'; }
+    return [R, B, O];
+}
+function gastStandHtml(r, res, frisch) {
+    // Alter Stand saehe aus wie eine Antwort (Regel 6) -- dann lieber sagen, dass wir es nicht wissen.
+    if (!frisch) return '<section class="kin-gast" id="kinGast"><h3>Was können Gäste gerade?</h3><p class="kin-gast-unklar" role="alert">Gerade nicht prüfbar. <button type="button" class="kin-dash-link" onclick="dashLaden()">Nochmal versuchen</button></p></section>';
+    return '<section class="kin-gast" id="kinGast" aria-label="Was können Gäste gerade?"><h3>Was können Gäste gerade?</h3><div class="kin-gast-reihe">' + gastStand(r, res).map(function (z) {
+        var schalter = z.art !== 'zeiten' && z.offen ? '<button type="button" class="kin-gast-schalter" role="switch" aria-checked="true" aria-label="' + z.titel + ', ausschalten" onclick="gastStandAus(\'' + z.art + '\')"><i></i></button>' : '';
+        var tun = z.ziel === 'sperrung' ? 'gastStandSperrung()' : z.ziel === 'ferien' ? 'gastStandFerienEnde()' : 'gastStandAn(\'' + z.art + '\')';
+        return '<div class="kin-gast-zeile' + (!z.offen ? ' zu' : z.warnung ? ' warnung' : z.neutral ? ' neutral' : '') + '"><div class="kin-gast-kopf"><i class="kin-gast-punkt" aria-hidden="true"></i><b>' + escapeHtml(z.titel) + '</b>' + schalter + '</div>'
+            + '<p>' + escapeHtml(z.text) + '</p>' + (z.knopf ? '<button type="button" class="kin-gast-knopf" onclick="' + tun + '">' + z.knopf + '</button>' : '') + '</div>';
+    }).join('') + '</div></section>';
+}
+// Setzt den gewuenschten Zustand, statt umzuschalten: steht im Dashboard noch
+// der alte Stand, schaltet ein Tipp auf "Einschalten" sonst aus. Und mit
+// Probe: ohne zurueckgegebene Zeile ist nichts gespeichert.
+async function gastStandSetzen(art, an) {
+    var restId = getControlRestaurantId(), flagge = art === 'ordering' ? 'no_ordering' : 'no_reservations';
+    if (!restId) { showToast('Kein Restaurant gefunden', 'error'); return false; }
+    var kopf = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken() };
+    document.querySelectorAll('#kinGast button').forEach(function (b) { b.disabled = true; });
+    try {
+        var res = await sbRead(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + restId + '&select=features', { headers: kopf });
+        var data = await res.json();
+        if (!data || !data[0]) throw new Error('Restaurant nicht lesbar');
+        var heute = todayStrLocal();
+        var features = (data[0].features || []).filter(function (f) {
+            if (f === flagge) return false;
+            var m = an && art === 'reservations' && String(f).match(/^ausgebucht:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/);
+            return !(m && m[1] <= heute);      // spaetere Zeitraeume bleiben
+        });
+        if (!an) features.push(flagge);
+        var upd = await fetch(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + restId + '&select=id,features', {
+            method: 'PATCH', headers: Object.assign({ 'Content-Type': 'application/json', 'Prefer': 'return=representation' }, kopf), body: JSON.stringify({ features: features })
+        });
+        if (!upd.ok) throw new Error('HTTP ' + upd.status);
+        var zeilen = await upd.json();
+        if (!Array.isArray(zeilen) || !zeilen.length) throw new Error('keine Berechtigung – nichts gespeichert');
+        var neu = zeilen[0].features || features;
+        var appR = (APP_DATA.restaurants || []).find(function (r) { return r.id === restId; });
+        if (appR) appR.features = neu;
+        updateFeatureToggles(neu); ausgebuchtUI(neu);
+        showToast((art === 'ordering' ? 'Gäste können ' + (an ? 'wieder' : 'jetzt nicht mehr') + ' online bestellen' : 'Gäste können ' + (an ? 'wieder' : 'jetzt nicht mehr') + ' online reservieren'), an ? 'success' : 'info');
+        gastStandNeu();
+        return true;
+    } catch (err) {
+        showToast('Nicht gespeichert: ' + (err && err.message || err) + '. Für Gäste gilt der alte Stand.', 'error');
+        document.querySelectorAll('#kinGast button').forEach(function (b) { b.disabled = false; });
+        return false;
+    }
+}
+function gastStandAn(art) { return gastStandSetzen(art, true); }
+async function gastStandAus(art) {
+    if (!await kinConfirm(art === 'ordering' ? 'Online-Bestellungen ausschalten?\n\nGäste sehen dann nur noch die Speisekarte. Das bleibt so, bis du es wieder einschaltest.' : 'Online-Reservierungen ausschalten?\n\nGäste können dann keinen Tisch mehr buchen. Das bleibt so, bis du es wieder einschaltest.')) return;
+    return gastStandSetzen(art, false);
+}
+async function gastStandFerienEnde() {
+    if (!await kinConfirm('Wieder öffnen?\n\nGäste können sofort wieder bestellen und reservieren.')) return;
+    await clearVacation();
+    dashLaden();
+}
+function gastStandSperrung() {
+    showDashboardSection('reservations');
+    var b = document.getElementById('resTabBtnBlocking'); if (b) b.click();
+}
+// Nur diese Karte neu zeichnen, mit dem Stand, der gerade gespeichert wurde.
+var _gastRes = [];
+function gastStandNeu() {
+    var alt = document.getElementById('kinGast'), rid = getControlRestaurantId();
+    var r = ((APP_DATA && APP_DATA.restaurants) || []).find(function (x) { return x.id === rid; });
+    if (alt && r) alt.outerHTML = gastStandHtml(r, _gastRes, true);
+}
+window.gastStandAn = gastStandAn; window.gastStandAus = gastStandAus; window.gastStandFerienEnde = gastStandFerienEnde; window.gastStandSperrung = gastStandSperrung;
+
 function dashZeichnen(M, extra) {
     var box = document.getElementById('kinDash');
     if (!box) return;
@@ -69234,8 +69581,11 @@ function dashZeichnen(M, extra) {
     var reihe5 = '<div class="kin-dash-reihe zwei">' + sitzKarte(extra && extra.sitz) + '</div>';
     var kopf = '<div class="kin-dash-leiste"><span class="kin-dash-titel">Dashboard</span>'
         + '<button type="button" class="kin-dash-tabknopf" aria-pressed="false" onclick="var d=document.getElementById(\'kinDash\'); this.setAttribute(\'aria-pressed\', d.classList.toggle(\'tabellen\') ? \'true\' : \'false\');">Als Tabelle</button></div>';
+    _gastRes = extra.res || [];
+    var gast = '';
+    try { if (r.id) gast = gastStandHtml(r, _gastRes, extra.gastFrisch !== false); } catch (e) { console.error('Gast-Stand:', e); gast = gastStandHtml(r, [], false); }
     dashSteuerungParken();
-    box.innerHTML = kopf + '<div class="kin-dash-reihe oben">' + hero + jetztHtml + '</div>' + kpis + reihe1 + reihe2 + reihe3 + reihe4 + reihe5;
+    box.innerHTML = kopf + gast + '<div class="kin-dash-reihe oben">' + hero + jetztHtml + '</div>' + kpis + reihe1 + reihe2 + reihe3 + reihe4 + reihe5;
     dashSteuerungEinsetzen();
 }
 
@@ -69270,7 +69620,7 @@ async function dashLaden() {
     var felder = 'id,order_number,created_at,total,status,order_type,ready_at,out_for_delivery_at,estimated_time,estimated_minutes,accepted_at';
     var holeOrders = supabaseGet('orders', q + '&created_at=gte.' + encodeURIComponent(tagesBeginnIso(new Date(ab + 'T12:00:00'))) + '&select=' + felder + ',order_items(item_name,quantity)&order=created_at.asc&limit=10000')
         .catch(function () { return supabaseGet('orders', q + '&created_at=gte.' + encodeURIComponent(tagesBeginnIso(new Date(ab + 'T12:00:00'))) + '&select=' + felder + '&order=created_at.asc&limit=10000'); });
-    var holeRes = supabaseGet('reservations', q + '&reservation_date=gte.' + dashPlusTage(heute, -Math.max(56, Z === 365 ? 366 : Z)) + '&reservation_date=lte.' + dashPlusTage(heute, 14) + '&select=id,reservation_date,reservation_time,party_size,status,guest_name,guest_phone,created_at&limit=10000');
+    var holeRes = supabaseGet('reservations', q + '&reservation_date=gte.' + dashPlusTage(heute, -Math.max(56, Z === 365 ? 366 : Z)) + '&reservation_date=lte.' + dashPlusTage(heute, 14) + '&select=id,reservation_date,reservation_time,party_size,status,guest_name,guest_phone,created_at,table_id&limit=10000');
     var holeKasse = kasseLaden(rid, ab, heute).catch(function () { return {}; });
     // Eigene Abfrage: fehlen die Spalten (SQL 48 nicht eingespielt), darf das
     // nicht die Reservierungen oben mitreissen -- dann nur diese Karte.
@@ -69282,8 +69632,8 @@ async function dashLaden() {
             return /seated_at|finished_at|42703/.test(t) ? { fehlt: true } : { fehler: 'HTTP ' + antw.status };
         }).catch(function (e) { return { fehler: String(e && e.message || e) }; });
     var holeBew = supabaseGet('reviews', 'target_type=eq.restaurant&target_id=eq.' + encodeURIComponent(rid) + '&select=rating,created_at,owner_reply&limit=2000').catch(function () { return []; });
-    var holeTechnik = supabaseGet('restaurants', 'id=eq.' + encodeURIComponent(rid) + '&select=printer_last_poll_at,pos_last_poll_at')
-        .catch(function () { return supabaseGet('restaurants', 'id=eq.' + encodeURIComponent(rid) + '&select=printer_last_poll_at').catch(function () { return []; }); });
+    var holeTechnik = supabaseGet('restaurants', 'id=eq.' + encodeURIComponent(rid) + '&select=features,is_active,printer_last_poll_at,pos_last_poll_at')
+        .catch(function () { return supabaseGet('restaurants', 'id=eq.' + encodeURIComponent(rid) + '&select=features,is_active,printer_last_poll_at').catch(function () { return []; }); });
     // Push: gezaehlt vom SERVER (push-status.js), nicht die Erlaubnis im
     // Browser. "Erlaubt" war gruen, waehrend kein einziges Handy des Lokals
     // in der Liste stand (gemessen 27.10.2026).
@@ -69303,7 +69653,10 @@ async function dashLaden() {
         else if (ps && ps.ok) tech.push(['● Push: kein Handy angemeldet', 'schlecht']);
         else tech.push(['● Push: Stand unbekannt', 'warn']);
         var r = ((window.APP_DATA && APP_DATA.restaurants) || []).find(function (x) { return x.id === rid; }) || { id: rid };
-        dashZeichnen(M, { restaurant: r, technik: tech, sitz: e[6] });
+        // Der Schalterstand kommt frisch aus der Datenbank, nicht aus APP_DATA.
+        var frisch = Array.isArray(t.features) || t.features === null;
+        if (frisch) { r.features = t.features || []; if (t.is_active !== undefined) r.is_active = t.is_active; }
+        dashZeichnen(M, { restaurant: r, technik: tech, sitz: e[6], res: e[1], gastFrisch: frisch });
     } catch (err) {
         // Nicht still leer (Regel 6): ein leeres Dashboard saehe aus wie "nichts los".
         dashSteuerungParken();

@@ -64,16 +64,18 @@ var welt = {
     orderCart: [{ id: '1', name: 'Pizza', total_price: 8.9, quantity: 1 },
                 { id: '2', name: 'Salat', total_price: 5, quantity: 1 }],
     felder: { cartNoteInput_1: { value: ' ohne Zwiebeln ' } },
-    toasts: [], gerendert: 0
+    toasts: [], gerendert: 0, gemerkt: 0
 };
-var speichere = new Function('orderCart', 'document', 'renderCartItems', 'showToast',
+var speichere = new Function('orderCart', 'document', 'renderCartItems', 'showToast', 'korbMerken',
     schneide('speichereCartNotiz') + '; return speichereCartNotiz;')(
     welt.orderCart,
     { getElementById: function (id) { return welt.felder[id] || null; } },
     function () { welt.gerendert++; },
-    function (m) { welt.toasts.push(m); });
+    function (m) { welt.toasts.push(m); },
+    function () { welt.gemerkt++; });
 
 speichere('1');
+t('die Notiz wird mit dem Korb auf dem Geraet gemerkt', welt.gemerkt === 1, welt.gemerkt);
 t('die Notiz landet an der richtigen Position',
   welt.orderCart[0].notes === 'ohne Zwiebeln', JSON.stringify(welt.orderCart[0].notes));
 t('Leerzeichen werden abgeschnitten', welt.orderCart[0].notes.indexOf(' ') !== 0);
