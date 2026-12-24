@@ -140,21 +140,23 @@ function tabelle(werte) {
     t('Betriebsurlaub im Admin-Formular und in der Wirt-Karte', /data-urlaub-wo="formular"/.test(H) && /data-urlaub-wo="wirt"/.test(H) && /id="formUrlaubVon"/.test(H) && /id="wUrlaubVon"/.test(H), '');
     t('Admin-Formular zeigt beim Oeffnen den Urlaub DIESES Lokals', /urlaubFelderZeigen\(restaurant\.features \|\| \[\], 'formUrlaub'\)/.test(H), '');
     var calls = [], antw = [];
+    // Immer im naechsten Jahr: mit festem Datum wurde der Test am 22.12.2026 rot, ohne dass etwas kaputt war.
+    var UJ = new Date().getFullYear() + 1, UV = UJ + '-12-22', UB = (UJ + 1) + '-01-06';
     var U = new Function('document', 'showToast', 'window', 'APP_DATA', 'fetch', 'sbRead', 'SUPABASE_URL', 'SUPABASE_KEY', 'kmiToken', 'updateVacationUI',
         ['urlaubFelderZeigen', 'urlaubSchreiben', 'urlaubKnopf'].map(fn).join('\n') + '; return { schreib: urlaubSchreiben, knopf: urlaubKnopf, zeig: urlaubFelderZeigen };');
-    var uf = { wUrlaubVon: { value: '2026-12-22' }, wUrlaubBis: { value: '2027-01-06' }, wUrlaubStand: { textContent: '' } }, ut = [];
+    var uf = { wUrlaubVon: { value: UV }, wUrlaubBis: { value: UB }, wUrlaubStand: { textContent: '' } }, ut = [];
     var UU = U({ getElementById: function (id) { return uf[id] || null; } }, function (m, a) { ut.push(a + ':' + m); }, { resCurrentRestaurant: 'R1' }, { restaurants: [{ id: 'R1', features: [] }] },
         async function (u, o) { calls.push(o); return { ok: true, status: 200, json: async function () { return antw.shift(); } }; },
         async function () { return { json: async function () { return [{ features: ['abholung', 'vacation:2026-01-01:2026-01-05'] }]; } }; },
         'https://x', 'k', function () { return 't'; }, function () {});
-    antw = [[{ id: 'R1', features: ['abholung', 'vacation:2026-12-22:2027-01-06'] }]];
+    antw = [[{ id: 'R1', features: ['abholung', 'vacation:' + UV + ':' + UB] }]];
     var r1 = await UU.knopf('wirt', 'speichern');
     var gesendet = JSON.parse(calls[0].body).features;
-    t('Urlaub eintragen: alter Eintrag ersetzt, andere Schalter bleiben', r1 === true && gesendet.join() === 'abholung,vacation:2026-12-22:2027-01-06', gesendet.join());
+    t('Urlaub eintragen: alter Eintrag ersetzt, andere Schalter bleiben', r1 === true && gesendet.join() === 'abholung,vacation:' + UV + ':' + UB, gesendet.join());
     t('Stand zeigt den geplanten Urlaub', /Geplant: 22\. Dezember bis 6\. Januar/.test(uf.wUrlaubStand.textContent), uf.wUrlaubStand.textContent);
     calls = []; antw = [[]]; ut = [];
     t('0 Zeilen zurueck -> "Nicht gespeichert"', (await UU.knopf('wirt', 'speichern')) === false && /Nicht gespeichert: keine Berechtigung/.test(uf.wUrlaubStand.textContent), uf.wUrlaubStand.textContent);
-    uf.wUrlaubBis.value = '2026-12-01'; calls = [];
+    uf.wUrlaubBis.value = (UJ + '-12-01'); calls = [];
     t('Bis vor Von -> Meldung, nichts geschickt', (await UU.knopf('wirt', 'speichern')) === false && !calls.length, '');
     antw = [[{ id: 'R1', features: ['abholung'] }]]; calls = [];
     t('Loeschen -> nur der Urlaubs-Eintrag faellt weg', (await UU.knopf('wirt', 'loeschen')) === true && JSON.parse(calls[0].body).features.join() === 'abholung', '');
