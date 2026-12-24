@@ -57,7 +57,7 @@ function laden(name) {
     // ---- 1. Lokal OHNE Geraet (der gemessene Fall), Betreiber ohne Geraet ----
     netz([
         [/customers\?role=eq\.superadmin/, [{ email: 'ibo@kiekmolin.de' }]],
-        [/reservations\?status=eq\.pending&push_sent_at=is\.null/, [
+        [/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/, [
             { id: 'r1', restaurant_id: RID, guest_name: 'Meier', reservation_date: '2026-10-28', reservation_time: '19:00:00', party_size: 4 },
             { id: 'r2', restaurant_id: RID, guest_name: '[Probe] Wache', party_size: 2 }]],
         [/orders\?status=in\.\(received,pending\)&push_sent_at=is\.null/, [{ id: 'o1', restaurant_id: RID, customer_name: 'Kaya' }]],
@@ -88,7 +88,7 @@ function laden(name) {
         [/customers\?role=eq\.superadmin/, [{ email: 'ibo@kiekmolin.de' }]],
         [/push_subscriptions\?restaurant_id=/, []],
         [/push_subscriptions\?or=/, [IBO, FREMD, IBO]],
-        [/reservations\?status=eq\.pending&push_sent_at=is\.null/, [{ id: 'r4', restaurant_id: RID, guest_name: 'Lund', party_size: 3 }]],
+        [/reservations\?or=\(status\.eq\.pending,and\(status\.eq\.confirmed,source\.eq\.app\)\)&push_sent_at=is\.null/, [{ id: 'r4', restaurant_id: RID, guest_name: 'Lund', party_size: 3 }]],
         [/restaurants\?id=in/, [{ id: RID, name: 'Lütt Italia' }]]
     ]);
     pushes = []; mails = [];

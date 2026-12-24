@@ -20,6 +20,7 @@
 'use strict';
 
 const webpush = require('web-push');
+const VERWALTER = require('./lib/verwalter');
 
 var SUPABASE_URL = process.env.SUPABASE_URL || 'https://mvrgmbdokdzmumdyezha.supabase.co';
 var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12cmdtYmRva2R6bXVtZHllemhhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU1NjEyOTgsImV4cCI6MjA4MTEzNzI5OH0.7Ciwa2UKUHwtorvq3p6sN69XmVvPg0Kvg5lgrovxpDw';
@@ -90,7 +91,12 @@ exports.handler = async function (event) {
     var body;
     try { body = JSON.parse(event.body || '{}'); } catch (e) { return json(400, { ok: false, error: 'Ungültiger Body' }); }
     var restaurantId = String(body.restaurant_id || '').trim();
-    if (restaurantId && allowedRestaurantIds.length && allowedRestaurantIds.indexOf(restaurantId) === -1) {
+    // Bis 24.12.2026 wurde bei LEERER Liste nicht geprueft -- und leer ist sie
+    // bei jedem gewoehnlichen Gast. Wer angemeldet war, konnte so Werbung an
+    // die Gaeste eines fremden Lokals schicken. Jetzt: steht das Haus nicht im
+    // Konto, muss die Datenbank Inhaber oder Betreiber bestaetigen.
+    if (restaurantId && allowedRestaurantIds.indexOf(restaurantId) === -1
+        && !(await VERWALTER.darfLokal(event, restaurantId, SERVICE_KEY))) {
         return json(403, { ok: false, error: 'Für dieses Restaurant bist du nicht berechtigt.' });
     }
     var title = String(body.title || '').trim().slice(0, 60);

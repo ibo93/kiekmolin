@@ -1859,6 +1859,12 @@
             color: #d0d3d1;
             border-color: rgba(255,255,255,0.06);
         }
+        /* Schrift IN Knoepfen und Links erbt vom Knopf (24.12.2026). Die Regel
+           darueber gibt JEDEM Element hellgraue Schrift -- auch dem <span> im
+           gelben "Bestellen und bezahlen". Der Knopf war dunkel beschriftet
+           gedacht, sein Text aber hellgrau auf gelb: 1,1:1, unlesbar.
+           :where() zaehlt nicht mit, eigene Klassen gewinnen weiter. */
+        .dark-mode :where(button, a, .btn) * { color: inherit; }
         /* Headlines + wichtige Texte heller */
         .dark-mode h1, .dark-mode h2, .dark-mode h3, .dark-mode h4, .dark-mode h5, .dark-mode h6,
         .dark-mode strong, .dark-mode b, .dark-mode th {
@@ -16558,6 +16564,69 @@
 .dark-mode .ha-leer { background: #262a29; color: #c9cfcd; }
 .dark-mode .ha-aktion { background: #fed65b; color: #00251e; } /* Gold bleibt Gold: es heisst Aktion */
 </style>
+<style>
+/* FEINSCHLIFF (24.12.2026) ----------------------------------------------
+   Ibo: "noch tiefer rein nach Fehlern, Design und Technik". Gemessen in
+   Chromium an 47 Ansichten, Handy und PC, hell und dunkel. Im Dunkelmodus
+   blieben Farben stehen, die fuer weissen Grund gemacht sind: Filterknoepfe
+   ohne lesbaren Text (1,0:1), Preise (2,8:1), weisse Schrift auf hellem
+   Knopf (1,7:1). Test: tests/fehlersuche-technik-test.js */
+:is(html, #kmi-fein) body.dark-mode .jobs-filter-pill:not(.active) { color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode .jobs-filter-pill.active, :is(html, #kmi-fein) body.dark-mode .jobs-cta-btn { background: #fed65b !important; color: #3d3000 !important; }
+:is(html, #kmi-fein) body.dark-mode :is(.kmi-preis, #itemOptionsPrice, .lp-gk-kopf span) { color: #fed65b !important; }
+:is(html, #kmi-fein) body.dark-mode .btn-primary { color: #00251e !important; }
+/* Gelbe Flaeche bleibt gelb -- also bleibt ihre Schrift dunkel */
+:is(html, #kmi-fein) body.dark-mode :is([style*="background:#ffd54f" i], [style*="background: #ffd54f" i], [style*="background:#fed65b" i], [style*="background: #fed65b" i]):not(.chip) { color: #00251e !important; }
+:is(html, #kmi-fein) body.dark-mode :is(.lp-menu-kasten, .lp-gk) { background: #16211e; border-color: rgba(255,255,255,0.1); }
+:is(html, #kmi-fein) body.dark-mode .lp-gk p { color: #b9c4c0 !important; }
+/* Dunkelgruen direkt am Element, gedacht fuer weissen Grund */
+:is(html, #kmi-fein) body.dark-mode :is([style*=";color:rgba(0,61,51,0."], [style*="; color:rgba(0,61,51,0."], [style*="; color: rgba(0,61,51,0."], [style^="color:rgba(0,61,51,0."]) { color: #b9c4c0 !important; }
+:is(html, #kmi-fein) body.dark-mode :is([style*="color:#735c00"], [style*="color: #735c00"]):not([style*="background"]) { color: #fed65b !important; }
+:is(html, #kmi-fein) body.dark-mode :is(.order-type-btn:not(.active) .order-type-label, .order-type-btn:not(.active) .material-symbols-outlined, #paymentMethodsContainer label span, .lp-fuer-wirte, .lp-fuer-wirte *) { color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode .res-anlass-frage span { color: #b9c4c0; }
+:is(html, #kmi-fein) body.dark-mode #rpNachAnzahl { color: #00251e !important; }
+:is(html, #kmi-fein) body.dark-mode #checkoutModal > .modal > header { background: #16211e !important; }
+:is(html, #kmi-fein) body.dark-mode #checkoutModal > .modal > header * { color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode .lp-gk-knopf { background: rgba(255,255,255,0.1) !important; color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode :is(.dash-mobile-menu-btn, #zahlartenLeiste .material-symbols-outlined) { color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode .cart-panel button .material-symbols-outlined[style*="dc2626" i], :is(html, #kmi-fein) body.dark-mode .cart-panel button[aria-label*="ntfernen"] { color: #fca5a5 !important; }
+:is(html, #kmi-fein) body.dark-mode .nav-count:not(.nav-count-blink) { color: #00251e !important; background: #9cd1c3 !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-spalte-zahl { color: #e8f1ed !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-spalte-neu .kin-spalte-zahl { color: #00251e !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-spalte-leer { color: #b9c4c0 !important; }
+/* hell: zu blasse kleine Schrift an der Kasse */
+body:not(.dark-mode) #checkoutModal :is([style*="color:rgba(0,61,51,0.6)"], [style*="color:rgba(0,61,51,0.4)"]) { color: #3d5a53 !important; }
+body:not(.dark-mode) #checkoutModal #paymentMethodsContainer label span { opacity: 1; }
+body:not(.dark-mode) .cart-panel #cartRestaurantLabel { color: #fed65b !important; }
+body:not(.dark-mode) :is(#optionGroupsList, #crossSellList) > p { color: #404946 !important; }
+#reservationRestaurantName { padding-right: 44px; }
+body:not(.dark-mode) :is(#statRevenueToday, #ordersTrend, #revenueTrend, .card-availability .card-slot-info > span) { color: #047857 !important; }
+body:not(.dark-mode) #pushNotifBtn .kin-schalter-zustand { color: #404946; opacity: 1; }
+:is(html, #kmi-fein) body.dark-mode .res-s2-tag small { color: #fed65b !important; }
+:is(html, #kmi-fein) body.dark-mode #printerStatusText { color: #d0d3d1 !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-filter-count { color: #d0d3d1 !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-filter-count.new { color: #fed65b !important; }
+:is(html, #kmi-fein) body.dark-mode .kin-res-offen-zahl { color: #00251e !important; }
+
+/* Ein Rahmen reicht: die Felder beim Reservieren haben schon einen Kasten --
+   "Felder sichtbar" (07.10.) zog einen zweiten um jede Eingabe. */
+:is(html, #kmi-fein#kmi-fein) body #reservationModal .res-feld .form-input { border: 0 !important; background: transparent !important; }
+
+/* Handy: hier stand "17:0..." -- ausgerechnet die gewaehlte Uhrzeit war
+   abgeschnitten. Jetzt oben Tag, Uhrzeit, Aendern; darunter in ganzer Breite wer und wo. */
+@media (max-width: 560px) {
+    .res-s2-ticket { flex-wrap: wrap; gap: 10px; padding: 14px; }
+    .res-s2-was { display: contents; }
+    .res-s2-was b { flex: 1 0 auto; overflow: visible; font-size: 17px; }
+    .res-s2-was small { flex: 1 0 100%; order: 3; margin: 0; white-space: normal; }
+    .res-s2-aendern { padding: 0 10px; font-size: 12px; }
+}
+.modal-close { flex-shrink: 0; }
+.favorites-view > h2 { padding-left: 20px; padding-right: 20px; }
+body:not(.dark-mode) .kin-filter-count:not(.new) { color: #404946; }
+body:not(.dark-mode) .checkout-floating-label { color: #3d5a53; }
+body:not(.dark-mode) .live-badge { color: #166534; }
+</style>
 <script>
 // LADE-STAND (06.10.2026) -- Regel 6: eine leere Liste ist keine Fehlermeldung.
 //
@@ -17232,7 +17301,7 @@ window.addEventListener('load', function () {
                                 <div class="res-felder">
                                     <label class="res-feld"><span class="material-symbols-outlined" aria-hidden="true">person</span><span class="res-feld-innen"><small>Name</small><input type="text" class="form-input" style="background:transparent;border:none;" id="guestName" required placeholder="Vor- und Nachname" aria-label="Name" autocomplete="name"></span></label>
                                     <label class="res-feld"><span class="material-symbols-outlined" aria-hidden="true">call</span><span class="res-feld-innen"><small>Telefon</small><input type="tel" class="form-input" style="background:transparent;border:none;" id="guestPhone" required placeholder="Für Rückfragen des Lokals" aria-label="Telefon" autocomplete="tel"></span></label>
-                                    <label class="res-feld"><span class="material-symbols-outlined" aria-hidden="true">mail</span><span class="res-feld-innen"><small>E-Mail</small><input type="email" class="form-input" style="background:transparent;border:none;" id="guestEmail" placeholder="Hierhin kommt die Bestätigung" aria-label="E-Mail für die Bestätigung" autocomplete="email" oninput="resMailPruefen()" onblur="resMailPruefen()"></span></label>
+                                    <label class="res-feld"><span class="material-symbols-outlined" aria-hidden="true">mail</span><span class="res-feld-innen"><small>E-Mail</small><input type="email" class="form-input" style="background:transparent;border:none;" id="guestEmail" placeholder="Für die Bestätigung" aria-label="E-Mail für die Bestätigung" autocomplete="email" oninput="resMailPruefen()" onblur="resMailPruefen()"></span></label>
                                     <button type="button" id="resMailTipp" class="res-mail-tipp" style="display:none;" onclick="resMailUebernehmen()"></button>
                                     <!-- Spam-Falle (29.10.2026): fuer Menschen unsichtbar, nicht per Tab erreichbar, kein Autofill-Name. Nur Roboter fuellen es. -->
                                     <input type="text" id="kmiFeld" name="kmi_feld" class="kmi-falle" tabindex="-1" autocomplete="off" aria-hidden="true" value="">
@@ -19602,43 +19671,7 @@ window.addEventListener('load', function () {
                                 return r.status !== 'cancelled' && r.status !== 'no_show';
                             });
 
-                            window.resAllReservations = activeData.map(function(r) {
-                                var tableNum = null;
-                                if (r.tables && r.tables.table_number) {
-                                    tableNum = r.tables.table_number;
-                                } else if (r.table_number) {
-                                    tableNum = r.table_number;
-                                }
-                                return {
-                                    id: r.id,
-                                    date: r.reservation_date,
-                                    time: r.reservation_time,
-                                    name: r.guest_name,
-                                    persons: r.party_size || 2,
-                                    phone: r.guest_phone || '',
-                                    // Fuer "Bestaetigung erneut senden" (06.11.2026)
-                                    email: r.guest_email || '',
-                                    table: tableNum,
-                                    table_id: r.table_id || null,
-                                    notes: r.notes || '',
-                                    // OHNE DIESE ZEILE WAERE DER VORTEIL WEG. Die Liste
-                                    // uebernimmt nur Felder, die hier stehen -- wie
-                                    // mapRestaurant. Der Gast liest "10 % auf die
-                                    // Rechnung", und an der Kasse weiss es keiner.
-                                    aktion_text: r.aktion_text || '',
-                                    // "Ich komme" (SQL 53). Fehlt die Spalte, ist
-                                    // gefragt=false -> es steht "Bestätigt" wie bisher.
-                                    zugesagt: r.guest_confirmed_at || null,
-                                    gefragt: 'guest_confirmed_at' in r && !!r.reminder_email_sent_at,
-                                    // Fuer "Tischzeit" im Detailfenster: vorher war dort
-                                    // immer "2 Std" markiert, egal was gespeichert war.
-                                    duration: r.duration_minutes || null,
-                                    status: r.status || 'confirmed',
-                                    source: r.source || 'dashboard',
-                                    restaurant_id: r.restaurant_id,
-                                    created_at: r.created_at || null
-                                };
-                            });
+                            window.resAllReservations = activeData.map(resZeileAbbilden);
 
                             // Debug: woher die Reservierungen kamen.
                             // Frueher zwei Toepfe: "app" und "alles andere = Dashboard".
@@ -20071,7 +20104,7 @@ window.addEventListener('load', function () {
                         '</div>' +
                         '<div style="margin-bottom:14px;"><label style="' + labelStyle + '">Telefon</label><input type="tel" id="editResPhone" value="' + (res.phone || '').replace(/"/g, '&quot;') + '" style="' + inputStyle + '"></div>' +
                         resMailBlockHtml('editRes', res.id, res.email, inputStyle, labelStyle) +
-                        '<div style="margin-bottom:14px;"><label style="' + labelStyle + '">Anmerkungen</label><textarea id="editResNotes" rows="2" style="' + inputStyle + 'resize:vertical;">' + (res.notes || '') + '</textarea></div>' +
+                        '<div style="margin-bottom:14px;"><label style="' + labelStyle + '">Anmerkungen</label><textarea id="editResNotes" rows="2" style="' + inputStyle + 'resize:vertical;">' + escapeHtml(res.notes || '') + '</textarea></div>' +
                         '<div style="margin-bottom:14px;"><label style="' + labelStyle + '">Status</label><select id="editResStatus" style="' + inputStyle + '">' + statusHtml + '</select></div>' +
                         '<div style="display:flex;gap:12px;margin-top:20px;">' +
                         '<button onclick="document.getElementById(\'resEditModal\').style.display=\'none\';" style="flex:1;padding:14px;border:1px solid rgba(0,61,51,0.06);border-radius:9999px;background:rgba(255,255,255,0.7);-webkit-backdrop-filter: blur(12px);backdrop-filter:blur(12px);color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;">Abbrechen</button>' +
@@ -30494,10 +30527,8 @@ function handleRealtimeOrder(payload) {
                     fetch('/.netlify/functions/push-send', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            to: { phone: order.customer_phone || null, email: order.customer_email || null },
-                            payload: { title: 'Bestellung ' + (order.order_number || ''), body: msg, url: '/', tag: 'order-status-' + order.id, requireInteraction: true }
-                        })
+                        // Nur die Nummer: Empfaenger und Text holt der Server selbst.
+                        body: JSON.stringify({ order_id: order.id })
                     }).catch(function(e) { console.warn('Push-Send fehlgeschlagen:', e); });
                 } catch (e) {}
             }
@@ -30629,10 +30660,7 @@ function handleRealtimeReservation(payload) {
                     fetch('/.netlify/functions/push-send', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            to: { phone: reservation.guest_phone || null, email: reservation.guest_email || null },
-                            payload: { title: resPushTitle, body: resPushBody, url: '/', tag: 'reservation-status-' + reservation.id, requireInteraction: true }
-                        })
+                        body: JSON.stringify({ reservation_id: reservation.id })
                     }).catch(function(e) { console.warn('Push-Send fehlgeschlagen:', e); });
                 } catch (e) {}
             }
@@ -32968,6 +32996,23 @@ var _kinConfirmDarkStyle = document.createElement('style');
 _kinConfirmDarkStyle.textContent = '.dark-mode .modal-overlay.active > div { background: rgba(25,28,29,0.92) !important; } .dark-mode .modal-overlay.active h3 { color: #e0e3e1 !important; } .dark-mode .modal-overlay.active p { color: #8d9290 !important; } .dark-mode .modal-overlay.active #kinConfirmNo { color: #c4c7c5 !important; border-color: rgba(255,255,255,0.08) !important; }';
 document.head.appendChild(_kinConfirmDarkStyle);
 
+// NUR DEKO, NIE CODE (24.12.2026). Ein Toast darf <span>/<svg>/<strong>
+// enthalten -- aber viele Toasts tragen auch einen NAMEN, und den tippt der
+// Gast. Ein Bild-Element mit onerror darin lief damit im Dashboard des Wirts,
+// mit dessen Anmeldung. Geprueft im Browser: tests/fehlersuche-technik-test.js
+function toastSauber(html) {
+    var t = document.createElement('template');
+    t.innerHTML = String(html);
+    var erlaubt = { span: 1, strong: 1, b: 1, i: 1, em: 1, br: 1, small: 1, svg: 1, path: 1, circle: 1, rect: 1, line: 1, polyline: 1, polygon: 1, g: 1 };
+    Array.prototype.slice.call(t.content.querySelectorAll('*')).forEach(function (el) {
+        if (!erlaubt[el.tagName.toLowerCase()]) { el.remove(); return; }
+        Array.prototype.slice.call(el.attributes).forEach(function (a) {
+            if (/^on/i.test(a.name) || /href|src/i.test(a.name)) el.removeAttribute(a.name);
+        });
+    });
+    return t.innerHTML;
+}
+
 function showToast(message, type = 'default') {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -32975,7 +33020,7 @@ function showToast(message, type = 'default') {
     toast.className = `toast ${type}`;
     // SVG/HTML im Toast erlauben, aber einfachen Text als textContent
     if (message && (message.includes('<svg') || message.includes('<span') || message.includes('<strong'))) {
-        toast.innerHTML = message;
+        toast.innerHTML = toastSauber(message);
     } else {
         toast.textContent = message;
     }
@@ -37707,6 +37752,40 @@ function gpChipHtml(r) {
     return '<button type="button" class="kmi-gp-chip" data-tel="' + z + '" data-name="' + escapeHtml(r.guest_name || 'Gast') + '" style="display:none;margin-left:8px;vertical-align:middle;padding:3px 10px;min-height:24px;border:none;border-radius:9999px;background:rgba(0,61,51,0.08);color:var(--ink-deep);font-size:11px;font-weight:700;cursor:pointer;font-family:Inter,sans-serif;"></button>';
 }
 
+// EINE ZEILE AUS DER DATENBANK -> EINE ZEILE IN DER LISTE. An EINER Stelle.
+// Bis 24.12.2026 gab es zwei Fassungen; die zweite kannte E-Mail, Vorteil,
+// Tischzeit und "Ich komme" nicht. Beide laden beim Oeffnen gleichzeitig --
+// wer zuletzt fertig war, gewann, und "Kommt" fiel auf "Bestätigt" zurueck.
+function resZeileAbbilden(r) {
+    return {
+        id: r.id,
+        date: r.reservation_date,
+        time: r.reservation_time,
+        name: r.guest_name,
+        persons: r.party_size || 2,
+        phone: r.guest_phone || '',
+        // Fuer "Bestaetigung erneut senden" (06.11.2026)
+        email: r.guest_email || '',
+        table: (r.tables && r.tables.table_number) || r.table_number || null,
+        table_id: r.table_id || null,
+        notes: r.notes || '',
+        // OHNE DIESE ZEILE WAERE DER VORTEIL WEG: der Gast liest "10 % auf die
+        // Rechnung", und an der Kasse weiss es keiner.
+        aktion_text: r.aktion_text || '',
+        // "Ich komme" (SQL 53). Fehlt die Spalte, ist gefragt=false -> es
+        // steht "Bestätigt" wie bisher.
+        zugesagt: r.guest_confirmed_at || null,
+        gefragt: 'guest_confirmed_at' in r && !!r.reminder_email_sent_at,
+        // Fuer "Tischzeit" im Detailfenster: vorher war dort immer "2 Std"
+        // markiert, egal was gespeichert war.
+        duration: r.duration_minutes || null,
+        status: r.status || 'confirmed',
+        source: r.source || 'dashboard',
+        restaurant_id: r.restaurant_id,
+        created_at: r.created_at || null
+    };
+}
+
 async function loadReservationsForRestaurant(restaurantId) {
     try {
     if (!restaurantId) return;
@@ -37740,25 +37819,13 @@ async function loadReservationsForRestaurant(restaurantId) {
             // WICHTIG: Auch resAllReservations synchronisieren für Kalender-View
             if (window.resAllReservations) {
                 // Bestehende Reservierungen für dieses Restaurant entfernen und neu einfügen
+                // -- aber nur ab heute: mehr wurde hier nicht geladen. Vorher
+                // verschwanden damit alle vergangenen Tage aus dem Kalender.
                 window.resAllReservations = window.resAllReservations.filter(function(r) {
-                    return r.restaurant_id !== restaurantId;
+                    return r.restaurant_id !== restaurantId || String(r.date || '') < today;
                 });
                 active.forEach(function(r) {
-                    var _tblNum = (r.tables && r.tables.table_number) ? r.tables.table_number : null;
-                    window.resAllReservations.push({
-                        id: r.id,
-                        date: r.reservation_date,
-                        time: r.reservation_time,
-                        name: r.guest_name,
-                        persons: r.party_size || 2,
-                        phone: r.guest_phone || '',
-                        table: _tblNum,
-                        table_id: r.table_id || null,
-                        notes: r.notes || '',
-                        status: r.status || 'confirmed',
-                        source: r.source || 'dashboard',
-                        restaurant_id: r.restaurant_id
-                    });
+                    if (r.status !== 'no_show') window.resAllReservations.push(resZeileAbbilden(r));
                 });
                 // Kalender-View aktualisieren
                 if (typeof window.resRenderAll === 'function') window.resRenderAll();
@@ -40048,7 +40115,7 @@ async function renderMarketingCoupons() {
     var now = new Date();
     var html = '<div style="display:flex;flex-direction:column;gap:10px;">';
     coupons.forEach(function(c) {
-        var expired = c.valid_until && new Date(c.valid_until) < now;
+        var expired = c.valid_until && String(c.valid_until).slice(0, 10) < todayStrLocal();
         var notYet = c.valid_from && new Date(c.valid_from) > now;
         var isActive = c.is_active && !expired && !notYet;
         var usedUp = c.max_uses > 0 && c.used_count >= c.max_uses;
@@ -40151,7 +40218,7 @@ function checkWelcomeBackBanner() {
     // Prüfe ob es einen Gutschein für diesen Kunden gibt
     var coupons = JSON.parse(localStorage.getItem('kmi_marketing_coupons') || '[]');
     var validCoupon = coupons.find(function(c) {
-        return c.customer_phone === phone && !c.used && new Date(c.valid_until) > new Date();
+        return c.customer_phone === phone && !c.used && String(c.valid_until || '').slice(0, 10) >= todayStrLocal();
     });
 
     if (validCoupon) {
@@ -41050,7 +41117,7 @@ function renderReservationsPreview() {
                     <div style="font-size:10px;color:var(--slate);">${dateLabel}</div>
                 </div>
                 <div class="reservation-info">
-                    <div class="reservation-name">${r.guestName || r.name || 'Gast'}${isOnline ? ' <span style="font-size:10px;color:#3b82f6;font-weight:600;">Online</span>' : ''}</div>
+                    <div class="reservation-name">${escapeHtml(r.guestName || r.name || 'Gast')}${isOnline ? ' <span style="font-size:10px;color:#3b82f6;font-weight:600;">Online</span>' : ''}</div>
                     <div class="reservation-details">${r.partySize || r.persons || 2} Pers.</div>
                 </div>
                 <span class="reservation-status ${statusClass}">${statusText}</span>
@@ -41377,9 +41444,9 @@ Wir freuen uns auf Sie!`;
                     <div class="reservation-time-label">Heute</div>
                 </div>
                 <div class="reservation-info">
-                    <div class="reservation-name">${r.guestName}</div>
-                    <div class="reservation-details">${r.partySize} Personen • via ${isOnline ? 'App' : 'Telefon'}${r.notes ? ' • ' + r.notes : ''}</div>
-                    ${r.guestPhone ? `<div class="reservation-details" style="margin-top: 2px; font-size: 12px;">${r.guestPhone}</div>` : ''}
+                    <div class="reservation-name">${escapeHtml(r.guestName || 'Gast')}</div>
+                    <div class="reservation-details">${r.partySize} Personen • via ${isOnline ? 'App' : 'Telefon'}${r.notes ? ' • ' + escapeHtml(r.notes) : ''}</div>
+                    ${r.guestPhone ? `<div class="reservation-details" style="margin-top: 2px; font-size: 12px;">${escapeHtml(r.guestPhone)}</div>` : ''}
                     ${createdBadge}
                 </div>
                 ${r.status === 'pending' ? `
@@ -41410,22 +41477,20 @@ Wir freuen uns auf Sie!`;
 }
 
 async function updateReservation(id, status) {
-    // Lokal aktualisieren
     const reservation = APP_DATA.reservations.find(r => r.id == id);
     if (reservation) {
+        // ERST speichern, dann zeigen (24.12.2026). Vorher stand hier in jedem
+        // Fall "bestätigt!" -- auch wenn die Datenbank abgelehnt hat.
+        if (useSupabase) {
+            var gespeichert = false;
+            try { gespeichert = await updateReservationStatus(id, status); }
+            catch (e) { console.error('Fehler beim Aktualisieren:', e); }
+            if (!gespeichert) { showToast('Nicht gespeichert – bitte noch einmal versuchen', 'error'); return; }
+        }
         reservation.status = status;
         saveData();
         renderReservations();
         renderReservationsPreview();
-
-        // In Supabase aktualisieren — RPC nutzen (umgeht RLS)
-        if (useSupabase) {
-            try {
-                await updateReservationStatus(id, status);
-            } catch (e) {
-                console.error('Fehler beim Aktualisieren:', e);
-            }
-        }
 
         if (status === 'confirmed') {
             showToast(`Reservierung für ${reservation.guestName} bestätigt!`, 'success');
@@ -43637,7 +43702,10 @@ function showAttractions() {
     if (document.getElementById('jobsView')) document.getElementById('jobsView').classList.remove('active');
 
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('navAttractions').classList.add('active');
+    // Den Reiter gibt es in der heutigen Leiste nicht mehr -- ohne die
+    // Pruefung brach die Ansicht hier ab und blieb leer.
+    var navAttr = document.getElementById('navAttractions');
+    if (navAttr) navAttr.classList.add('active');
 
     loadAttractions();
 }
@@ -46686,7 +46754,7 @@ function renderProfileContent() {
             // Gelb im Dunkeln, Gruen im Hellen -- beides hebt sich vom
             // eigenen Grund ab. Ein Rahmen, den man nicht sieht, ist
             // keine Rueckmeldung.
-            var ton = an ? (themeWahl === 'light' ? '#003d33' : '#FFD54F') : '#9ca8a4';
+            var ton = an ? (themeWahl === 'light' ? '#003d33' : '#FFD54F') : (document.body.classList.contains('dark-mode') ? '#9ca8a4' : '#4f5e59');
             html += '<button onclick="setThemeSimple(\'' + k.wert + '\'); renderProfileContent();"'
                  + ' aria-pressed="' + (an ? 'true' : 'false') + '"'
                  + ' style="flex:1;padding:16px;border-radius:24px;border:2px solid '
@@ -46763,7 +46831,7 @@ function renderProfileContent() {
          { wert: 'dark',  symbol: 'dark_mode',       text: 'Dunkel' },
          { wert: 'auto',  symbol: 'brightness_auto', text: 'Automatisch' }].forEach(function (k) {
             var an = themeWahlG === k.wert;
-            var ton = an ? (themeWahlG === 'light' ? '#003d33' : '#FFD54F') : '#9ca8a4';
+            var ton = an ? (themeWahlG === 'light' ? '#003d33' : '#FFD54F') : (document.body.classList.contains('dark-mode') ? '#9ca8a4' : '#4f5e59');
             html += '<button onclick="setThemeSimple(\'' + k.wert + '\'); renderProfileContent();"'
                  + ' aria-pressed="' + (an ? 'true' : 'false') + '"'
                  + ' style="flex:1;padding:16px;border-radius:24px;border:2px solid '
@@ -57167,7 +57235,7 @@ document.addEventListener('error', function(e) {
         <div style="margin:0 20px 20px;">
             <div style="background:rgba(0,37,30,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:9999px;padding:8px 8px 8px 24px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 24px 48px -8px rgba(25,28,29,0.3);">
                 <div style="display:flex;flex-direction:column;">
-                    <span style="font-size:10px;color:rgba(157,209,195,0.5);text-transform:uppercase;letter-spacing:0.15em;font-weight:700;">Bestellwert</span>
+                    <span style="font-size:10px;color:rgba(208,235,227,0.85);text-transform:uppercase;letter-spacing:0.15em;font-weight:700;">Bestellwert</span>
                     <div id="cartTotalFloat" style="color:#fbbf24;font-weight:900;font-family:Epilogue,sans-serif;font-size:20px;">0,00 €</div>
                 </div>
                 <button onclick="openCheckout()" style="background:#fed65b;color:#745c00;padding:14px 32px;border-radius:9999px;border:none;font-family:Epilogue,sans-serif;font-weight:900;font-size:14px;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.3s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">
@@ -63824,7 +63892,7 @@ function renderCartItems() {
 
     // Summen
     const subtotal = orderCart.reduce((sum, item) => sum + item.total_price, 0);
-    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var deliveryFee = orderType === 'delivery' ? restDeliveryFee : 0;
+    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var _frei = Number(currentOrderRestaurant && currentOrderRestaurant.free_delivery_from) || 0; var deliveryFee = (orderType === 'delivery' && !(_frei > 0 && subtotal >= _frei)) ? restDeliveryFee : 0;
     const total = subtotal + deliveryFee;
 
     // NUR NOCH DIE ZWISCHENSUMME.
@@ -64082,6 +64150,8 @@ function renderCheckoutOrderSummary() {
     // Liefergebühr (wenn Lieferung)
     if (orderType === 'delivery') {
         var fee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0;
+        var _freiAb = Number(currentOrderRestaurant && currentOrderRestaurant.free_delivery_from) || 0;
+        if (_freiAb > 0 && orderCart.reduce(function (su, it) { return su + (Number(it.total_price) || 0); }, 0) >= _freiAb) fee = 0;
         html += '<div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;margin-top:4px;border-top:1px solid rgba(0,61,51,0.05);">';
         html += '<div style="display:flex;flex-direction:column;"><span style="font-weight:600;font-size:14px;color:var(--ink-strong);">Liefergebühr</span></div>';
         html += '<span style="font-family:Epilogue,sans-serif;font-weight:700;color:var(--ink-strong);">' + fee.toFixed(2).replace('.', ',') + ' €</span>';
@@ -64334,7 +64404,7 @@ function setOrderType(type, btn) {
 // Checkout-Summen mit MwSt und Trinkgeld berechnen
 function updateCheckoutTotals() {
     const subtotal = orderCart.reduce((sum, item) => sum + item.total_price, 0);
-    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var deliveryFee = orderType === 'delivery' ? restDeliveryFee : 0;
+    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var _frei = Number(currentOrderRestaurant && currentOrderRestaurant.free_delivery_from) || 0; var deliveryFee = (orderType === 'delivery' && !(_frei > 0 && subtotal >= _frei)) ? restDeliveryFee : 0;
     const vatRate = VAT_RATES[orderType] || 0.07;
     const tip = tipAmount || 0;
 
@@ -64888,7 +64958,7 @@ async function submitOrder() {
     const subtotal = orderCart.reduce((sum, item) => sum + item.total_price, 0);
     const nettoSubtotal = subtotal / (1 + vatRate);
     const vatAmount = subtotal - nettoSubtotal;
-    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var deliveryFee = orderType === 'delivery' ? restDeliveryFee : 0;
+    var restDeliveryFee = (currentOrderRestaurant && currentOrderRestaurant.delivery_fee != null) ? parseFloat(currentOrderRestaurant.delivery_fee) : 0; var _frei = Number(currentOrderRestaurant && currentOrderRestaurant.free_delivery_from) || 0; var deliveryFee = (orderType === 'delivery' && !(_frei > 0 && subtotal >= _frei)) ? restDeliveryFee : 0;
     const tip = tipAmount || 0;
     const discount = (typeof couponDiscount !== 'undefined' && couponDiscount > 0) ? couponDiscount : (window._appliedCoupon ? (window._appliedCoupon.discount || 0) : 0);
     const total = Math.max(0, subtotal + deliveryFee + tip - discount);
@@ -65059,7 +65129,8 @@ async function submitOrder() {
                 price: item.total_price,
                 unit_price: item.unit_price || item.base_price || 0,
                 notes: item.notes || '',
-                options: (item.selected_options || []).map(optionText).filter(Boolean).join(', ')
+                options: (item.selected_options || []).map(optionText).filter(Boolean).join(', '),
+                gang: postenGang(item)
             })),
             subtotal: subtotal,
             delivery_fee: deliveryFee,
@@ -65073,7 +65144,8 @@ async function submitOrder() {
             requested_time: window._requestedTimeForOrder || null,
             // Stempelkarte einloesen (datenbank/46). Abgezogen wird erst beim
             // Annehmen -- der Server prueft das Guthaben dort noch einmal.
-            stempel_einloesen: _stempelEingeloest
+            stempel_einloesen: _stempelEingeloest,
+            review_consent: order.review_consent === true
         };
 
         // VORBESTELLUNG: der Zeitpunkt, ab dem die Kueche loslegen soll.
@@ -65091,6 +65163,10 @@ async function submitOrder() {
         //     Vorbestellung wuerde unbemerkt eine ganz normale.
         // Die Notiz liest die Kueche ohnehin. Sie ist die Fassung, die
         // immer ankommt.
+        if (_orderPayload.requested_time) {
+            _orderPayload.customer_notes = 'WUNSCHZEIT ' + _orderPayload.requested_time + ' Uhr'
+                + (_orderPayload.customer_notes ? ' · ' + _orderPayload.customer_notes : '');
+        }
         if (window._vorbestellungFuer) {
             _orderPayload.scheduled_at = window._vorbestellungFuer;
             var _vbText = 'VORBESTELLUNG für ' + (window._vorbestellungText || 'den nächsten Öffnungstag');
@@ -65127,7 +65203,7 @@ async function submitOrder() {
             if (_ppcKonto && _ppcKonto.eingerichtet && _ppcKonto.client_id) {
                 var _ppcErg = await PPC.bezahlen(_orderPayload, _ppcKonto.client_id);
                 if (_ppcErg && _ppcErg.ok) {
-                    _orderRes = { ok: true, data: [{ id: _ppcErg.id, order_number: _ppcErg.order_number }] };
+                    _orderRes = { ok: true, data: [{ id: _ppcErg.id, order_number: _ppcErg.order_number, track_token: _ppcErg.track_token }] };
                     _ppcFertig = true;
                 } else {
                     // Abbruch oder Fehler: den Knopf zurueckgeben und den
@@ -65175,7 +65251,7 @@ async function submitOrder() {
                     // letzte Portion ein zweites Mal verkaufen.
                     _portionenAbgelehnt = _srvj;
                 } else if (_srv.ok && _srvj && _srvj.ok) {
-                    _orderRes = { ok: true, data: _srvj.id ? [{ id: _srvj.id }] : null };
+                    _orderRes = { ok: true, data: _srvj.id ? [{ id: _srvj.id, track_token: _srvj.track_token }] : null };
                     // Server sagt: kein Guthaben -> nicht als eingeloest anzeigen
                     if (_srvj.stempel_einloesen === false) _stempelEingeloest = false;
                     // Hat der Server die Bestellung gleich bestaetigt, muss
@@ -66951,7 +67027,7 @@ function setupOrdersRealtime() {
             if (statusEl) {
                 statusEl.innerHTML = '<span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; animation: pulse 2s infinite;"></span> Live';
                 statusEl.style.background = '#d1fae5';
-                statusEl.style.color = '#059669';
+                statusEl.style.color = '#065f46';
             }
 
             // Subscribe to orders table
@@ -67021,7 +67097,7 @@ function setupOrdersRealtime() {
             if (statusEl) {
                 statusEl.innerHTML = '<span style="width: 8px; height: 8px; background: #ef4444; border-radius: 50%;"></span> Offline';
                 statusEl.style.background = '#fee2e2';
-                statusEl.style.color = '#dc2626';
+                statusEl.style.color = '#991b1b';
             }
             ordersRealtimeChannel = null;
             // Fallback auf Polling statt endlosem Reconnect
@@ -68292,12 +68368,15 @@ function bestellPosKurz(items) {
 function posNummernErgaenzen(liste, json) {
     json = Array.isArray(json) ? json : [];
     return (liste || []).map(function (it, i) {
-        if (!it || it.dish_number) return it;
+        if (!it) return it;
         var name = it.item_name || it.name;
         var q = (json[i] && json[i].name === name) ? json[i]
             : json.filter(function (j) { return j && ((it.menu_item_id && j.menu_item_id === it.menu_item_id) || (name && j.name === name)); })[0];
-        if (!q || !q.dish_number) return it;
-        var k = Object.assign({}, it); k.dish_number = String(q.dish_number); return k;
+        if (!q) return it;
+        var k = Object.assign({}, it);
+        if (!k.dish_number && q.dish_number) k.dish_number = String(q.dish_number);
+        if (k.gang == null && q.gang != null) k.gang = q.gang;
+        return k;
     });
 }
 function posNrHtml(it) {
@@ -69937,7 +70016,7 @@ function openCancelOrderDialog(orderId) {
         '<h2 style="font-family:Epilogue,sans-serif;font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:8px;color:#dc2626;">' +
             '<span class="material-symbols-outlined" style="font-size:22px;">cancel</span>' +
             'Bestellung ' + orderNum + ' stornieren</h2>' +
-        '<p style="font-size:13px;color:var(--slate);margin-bottom:16px;">Der Kunde wird per Push-Benachrichtigung über die Stornierung informiert.</p>' +
+        '<p style="font-size:13px;color:var(--slate);margin-bottom:16px;">Hat der Gast Benachrichtigungen an, bekommt er eine Nachricht. Sonst zeigen wir dir danach die Nummer zum Anrufen.</p>' +
         '<label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Grund (Vorlage)</label>' +
         '<div id="cancelPresets" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">' +
             presets.map(function(p) {
@@ -70016,28 +70095,43 @@ async function cancelOrderWithReason(orderId, reason, refundNeeded) {
         if (typeof updateOrderStats === 'function') updateOrderStats();
     }
 
-    // Push an Kunden senden (über Server-Function)
-    if (order) {
-        try {
-            await sbWrite('/.netlify/functions/push-send', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    order_id: orderId,
-                    customer_phone: order.customer_phone || null,
-                    customer_email: order.customer_email || null,
-                    title: 'Bestellung storniert',
-                    body: 'Deine Bestellung #' + (order.order_number || '') + ' wurde leider storniert. Grund: ' + reason + (refundNeeded ? ' — Wir erstatten den Betrag.' : ''),
-                    url: '/orders/' + orderId,
-                    tag: 'order-cancel-' + orderId
-                })
-            });
-        } catch (e) {
-            console.warn('Push-Send Fehler:', e);
-        }
+    // Dem Gast Bescheid geben -- und SAGEN, ob das geklappt hat. Bis 24.12.2026
+    // stand hier immer "Kunde wurde benachrichtigt", obwohl der Server jede
+    // dieser Anfragen mit 400 ablehnte: der Gast fuhr los und holte Essen ab,
+    // das niemand gekocht hat.
+    var gastErreicht = 0;
+    try {
+        var pushAntwort = await sbWrite('/.netlify/functions/push-send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order_id: orderId })
+        });
+        gastErreicht = Number(((await pushAntwort.json()) || {}).sent) || 0;
+    } catch (e) {
+        console.warn('Push-Send Fehler:', e);
     }
+    if (gastErreicht > 0) {
+        showToast('Storniert. Der Gast hat eine Nachricht auf dem Handy.', 'success');
+        return;
+    }
+    stornoGastAnrufen(order);
+}
 
-    showToast('Storniert. Kunde wurde benachrichtigt.', 'success');
+// Kein Handy des Gastes erreichbar: das ist der Normalfall (kaum jemand
+// erlaubt Benachrichtigungen). Ein Toast ist nach 3 Sekunden weg -- hier
+// muss der Wirt etwas TUN, also bleibt das Fenster stehen.
+function stornoGastAnrufen(order) {
+    var tel = String((order && order.customer_phone) || '').replace(/[^\d+]/g, '');
+    var o = document.createElement('div');
+    o.className = 'modal-overlay';
+    o.id = 'stornoAnrufFenster';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:10011;display:flex;align-items:center;justify-content:center;padding:20px;';
+    o.innerHTML = '<div class="modal" role="dialog" aria-modal="true" style="max-width:420px;width:100%;border-radius:20px;background:var(--bg-card);display:block;padding:26px 24px;text-align:center;">'
+        + '<h2 style="font-size:20px;margin:0 0 8px;color:var(--text-primary);">Storniert – der Gast weiß es noch nicht</h2>'
+        + '<p style="font-size:15px;line-height:1.5;margin:0 0 18px;color:var(--text-secondary);">Wir konnten ' + escapeHtml((order && order.customer_name) || 'den Gast') + ' keine Nachricht schicken.' + (tel ? ' Bitte kurz anrufen.' : ' Eine Telefonnummer liegt nicht vor.') + '</p>'
+        + (tel ? '<a href="tel:' + escapeHtml(tel) + '" style="display:block;padding:15px;border-radius:9999px;background:#003d33;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;margin-bottom:10px;"><span style="color:#ffffff;">' + escapeHtml(order.customer_phone) + ' anrufen</span></a>' : '')
+        + '<button type="button" onclick="this.closest(\'.modal-overlay\').remove()" style="width:100%;padding:13px;border-radius:9999px;border:1px solid var(--border-color);background:none;color:var(--text-primary);font-size:15px;font-weight:600;cursor:pointer;">Erledigt</button></div>';
+    document.body.appendChild(o);
 }
 
 
@@ -76569,7 +76663,7 @@ var PPC = {
                                 body: JSON.stringify({ paypal_id: daten.orderID, order: payload })
                             });
                             var j = await res.json();
-                            if (j && j.ok) { schliessen({ ok: true, id: j.id, order_number: j.order_number, doppelt: !!j.doppelt }); return; }
+                            if (j && j.ok) { schliessen({ ok: true, id: j.id, track_token: j.track_token, order_number: j.order_number, doppelt: !!j.doppelt }); return; }
                             // Bezahlt, aber nicht gespeichert: der Gast darf
                             // hier NICHT einfach ein "hat nicht geklappt"
                             // sehen -- sein Geld ist weg.
@@ -89321,7 +89415,7 @@ async function applyCoupon() {
         if (localCoupon.valid_from && new Date(localCoupon.valid_from) > now) {
             showCouponStatus('Gutschein noch nicht gültig', '#ef4444'); return;
         }
-        if (localCoupon.valid_until && new Date(localCoupon.valid_until) < now) {
+        if (localCoupon.valid_until && String(localCoupon.valid_until).slice(0, 10) < todayStrLocal()) {
             showCouponStatus('Gutschein abgelaufen', '#ef4444'); return;
         }
         if (localCoupon.max_uses > 0 && localCoupon.used_count >= localCoupon.max_uses) {
@@ -89372,7 +89466,7 @@ async function applyCoupon() {
         if (c.valid_from && new Date(c.valid_from) > now) {
             showCouponStatus('Gutschein noch nicht gültig', '#ef4444'); return;
         }
-        if (c.valid_until && new Date(c.valid_until) < now) {
+        if (c.valid_until && String(c.valid_until).slice(0, 10) < todayStrLocal()) {
             showCouponStatus('Gutschein abgelaufen', '#ef4444'); return;
         }
         if (c.max_uses && c.used_count >= c.max_uses) {
@@ -89421,8 +89515,14 @@ function patchCheckoutTotalsForCoupon() {
         // Vorher wurde danach noch einmal abgezogen -- ab dem zweiten Neuzeichnen
         // (Trinkgeld, Lieferart) stand an der Kasse der doppelte Rabatt, und
         // der Gast zahlte mehr als angezeigt (24.12.2026).
+        var _cs = orderCart.reduce(function(s, i) { return s + i.total_price; }, 0);
+        if (activeCoupon && ((activeCoupon.min_order && _cs < activeCoupon.min_order)
+            || (activeCoupon.restaurant_id && currentOrderRestaurant && activeCoupon.restaurant_id !== currentOrderRestaurant.id))) {
+            showCouponStatus('Gutschein ' + activeCoupon.code + ' gilt für diesen Warenkorb nicht mehr.', '#ef4444');
+            activeCoupon = null;
+        }
         if (activeCoupon) {
-            var subtotal = orderCart.reduce(function(s, i) { return s + i.total_price; }, 0);
+            var subtotal = _cs;
             if (activeCoupon.type === 'percent') {
                 couponDiscount = subtotal * (activeCoupon.value / 100);
             } else {
@@ -89653,11 +89753,12 @@ function reorderLastOrder(orderIndex, forRestaurantId) {
             name: item.name,
             dish_number: item.dish_number || '',
             quantity: item.quantity || 1,
-            base_price: item.unit_price || item.price || 0,
-            unit_price: item.unit_price || item.price || 0,
-            total_price: (item.unit_price || item.price || 0) * (item.quantity || 1),
+            base_price: item.unit_price || (Number(item.price) || 0) / (item.quantity || 1),
+            unit_price: item.unit_price || (Number(item.price) || 0) / (item.quantity || 1),
+            total_price: item.unit_price ? item.unit_price * (item.quantity || 1) : (Number(item.price) || 0),
+            notes: item.notes || '',
             options: [],
-            selected_options: [],
+            selected_options: (typeof item.options === 'string' && item.options) ? item.options.split(', ').map(function (o) { return { option: o, price: 0 }; }) : [],
             // rest, nicht currentOrderRestaurant: das wird erst nach der
             // Schleife umgesetzt und zeigt hier noch aufs alte Restaurant.
             restaurant_id: rest ? rest.id : null,

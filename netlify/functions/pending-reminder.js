@@ -246,7 +246,7 @@ async function handleItem(kind, item, restaurantNameById, stufe) {
       title = '📅 Neue Reservierung';
       body = restName + ': ' + (item.guest_name || 'Ein Gast') + ', ' + datumStr
            + (zeitStr ? ' um ' + zeitStr + ' Uhr' : '') + ', ' + (item.party_size || '?')
-           + ' Pers. Zum Bestaetigen antippen.';
+           + ' Pers. ' + (item.status === 'confirmed' ? 'Schon bestaetigt.' : 'Zum Bestaetigen antippen.');
     }
   } else if (kind === 'order') {
     title = '🍽 Bestellung wartet noch';
@@ -282,7 +282,7 @@ async function handleItem(kind, item, restaurantNameById, stufe) {
   // aus annehmen). Nur bei Reservierungen; der Schluessel gilt fuer genau
   // diese eine und verfaellt nach 7 Tagen (lib/push-antwort.js). iPhones
   // zeigen keine Knoepfe -- dort oeffnet das Antippen wie bisher die App.
-  if (kind === 'reservation') {
+  if (kind === 'reservation' && item.status !== 'confirmed') {
     const schluessel = PA.ausstellen(item.id, restId, SUPABASE_SERVICE_KEY);
     if (schluessel) {
       payload.actions = [
@@ -395,7 +395,7 @@ exports.handler = async function() {
 
   // Was in beiden Stufen gebraucht wird.
   const FELDER_BESTELLUNG   = 'id,restaurant_id,customer_name,created_at';
-  const FELDER_RESERVIERUNG = 'id,restaurant_id,guest_name,reservation_date,reservation_time,party_size,created_at';
+  const FELDER_RESERVIERUNG = 'id,restaurant_id,guest_name,reservation_date,reservation_time,party_size,status,created_at';
 
   try {
     // ---- STUFE 1: SOFORT ----------------------------------------
@@ -408,7 +408,11 @@ exports.handler = async function() {
       '&limit=50'
     );
     const neueReservierungen = await sbGet(
-      'reservations?status=eq.pending' +
+      // Auch die, die das Lokal AUTOMATISCH bestaetigt (24.12.2026): sie kommen
+      // gleich als "confirmed" herein und wurden deshalb nie gemeldet -- weder
+      // dem Wirt noch Ibo. Nur Online-Buchungen: was der Wirt selbst
+      // eintraegt, muss ihm niemand melden.
+      'reservations?or=(status.eq.pending,and(status.eq.confirmed,source.eq.app))' +
       '&push_sent_at=is.null' + frisch +
       '&select=' + FELDER_RESERVIERUNG +
       '&limit=50'
