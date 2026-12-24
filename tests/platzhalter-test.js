@@ -97,7 +97,7 @@ t('der Rundungsgrad wird durchgereicht',
 
 // ---- Überall eingesetzt ------------------------------------------------------
 t('die Speisekarte benutzt es',
-  /html \+= gerichtBild\(item, 'width:100%;height:100%;'\);/.test(H));
+  /kmi-gericht-bild">' \+ gerichtBild\(item, 'width:100%;height:100%;'\);/.test(H));
 t('"Dazu passt" benutzt es',
   /var imgHtml = gerichtBild\(item, 'width:56px;height:56px;', '10px'\);/.test(H));
 t('der Warenkorb benutzt es',
@@ -135,7 +135,7 @@ var L = new Function(H.slice(H.indexOf('function ladePlatzhalter('),
     + '; return ladePlatzhalter;')();
 t('"Lädt Gerichte..." ist weg', !/loadingDishes \|\| 'Lädt Gerichte/.test(H));
 t('stattdessen Platzhalter-Karten', /container\.innerHTML = ladePlatzhalter\(6\);/.test(H));
-t('sechs Karten sind sechs Karten', (L(6).match(/kmi-schimmer" style="height:192px/g) || []).length === 6);
+t('sechs Karten sind sechs Karten', (L(6).match(/class="kmi-gericht"/g) || []).length === 6);
 t('sie stehen im selben Raster wie die echten', L(6).indexOf('stitch-menu-grid') >= 0);
 t('Vorlesegeraete erfahren, dass geladen wird', /aria-busy="true"/.test(L(6)));
 

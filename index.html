@@ -9511,11 +9511,34 @@
             background: rgba(255,255,255,0.8);
         }
 
+        /* GERICHT ALS ZEILE (24.12.2026), siehe gerichtKartenHtml. */
+        .kmi-gericht { display: grid; grid-template-columns: minmax(0,1fr) 104px; gap: 16px; align-items: start; padding: 16px; border-radius: 24px !important; border: 1px solid rgba(0,61,51,0.08); }
+        .kmi-gericht.kann { cursor: pointer; transition: border-color .15s, transform .15s; }
+        .kmi-gericht.kann:active { transform: scale(0.985); }
+        @media (hover: hover) { .kmi-gericht.kann:hover { border-color: rgba(0,61,51,0.32); } }
+        .kmi-gericht.ist-aus { opacity: 0.55; }
+        .kmi-gericht-text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+        .kmi-gericht h3 { font-family: Epilogue,sans-serif; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink-deep); margin: 0; overflow-wrap: anywhere; }
+        .kmi-gericht p { font-family: Inter,sans-serif; font-size: 14px; line-height: 1.5; color: var(--text-secondary); margin: 4px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .kmi-gericht p:empty { display: none; }
+        .kmi-gericht .kmi-preis { font-family: Epilogue,sans-serif; font-size: 17px; font-weight: 700; color: var(--kmi-preis,#735c00); white-space: nowrap; margin-top: 10px; }
+        .dark-mode .kmi-gericht .kmi-preis { color: var(--kmi-preis,#fed65b); }
+        .kmi-gericht-marke { font: 700 11px/1 Inter,sans-serif; color: #00251e; background: #fed65b; padding: 5px 10px; border-radius: 9999px; margin-bottom: 8px; }
+        .kmi-gericht.ist-aus .kmi-gericht-marke { background: #e1e3e4; }
+        .kmi-gericht-bild { position: relative; width: 104px; height: 104px; }
+        .kmi-gericht-bild > img, .kmi-gericht-bild > div { border-radius: 18px; }
+        .kmi-gericht-plus { position: absolute; right: -6px; bottom: -6px; width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--bg-card,#ffffff); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+        .kmi-gericht-plus .material-symbols-outlined { font-size: 22px; }
+        .dark-mode .kmi-gericht { border-color: rgba(255,255,255,0.1); }
+        .dark-mode .kmi-gericht-plus { background: #fed65b !important; color: #00251e !important; }
+        .dark-mode .kmi-gericht-marke { background: #fed65b; color: #00251e; }
+        .dark-mode .kmi-gericht.ist-aus .kmi-gericht-marke { background: #3a403e; color: #e8f1ed; }
+
         /* Stitch Menu Grid — responsive 1/2/3 columns */
         .stitch-menu-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 24px;
+            gap: 12px;
         }
         @media (min-width: 768px) {
             .stitch-menu-grid {
@@ -61079,14 +61102,12 @@ function clearMenuSearch() {
 
 // Gerichte für Gäste rendern
 function ladePlatzhalter(anzahl) {
-    var eine = '<div style="border-radius:48px;overflow:hidden;border:1px solid rgba(255,255,255,0.2);background:var(--bg-card);">'
-        + '<div class="kmi-schimmer" style="height:192px;"></div>'
-        + '<div style="padding:20px;">'
+    var eine = '<div class="kmi-gericht" style="background:var(--bg-card);"><div>'
         +   '<div class="kmi-schimmer" style="height:18px;width:62%;border-radius:6px;margin-bottom:10px;"></div>'
         +   '<div class="kmi-schimmer" style="height:13px;width:88%;border-radius:6px;margin-bottom:6px;"></div>'
-        +   '<div class="kmi-schimmer" style="height:13px;width:54%;border-radius:6px;margin-bottom:18px;"></div>'
-        +   '<div class="kmi-schimmer" style="height:44px;border-radius:48px;"></div>'
-        + '</div></div>';
+        +   '<div class="kmi-schimmer" style="height:13px;width:54%;border-radius:6px;margin-bottom:16px;"></div>'
+        +   '<div class="kmi-schimmer" style="height:16px;width:60px;border-radius:6px;"></div>'
+        + '</div><div class="kmi-schimmer" style="height:104px;border-radius:18px;"></div></div>';
     var h = '<div class="stitch-menu-grid" aria-busy="true" aria-label="Speisekarte wird geladen">';
     for (var i = 0; i < (anzahl || 6); i++) h += eine;
     return h + '</div>';
@@ -61514,54 +61535,43 @@ function gerichtKartenHtml(items, versatz) {
         else if (popularRank === 2) badgeText = 'Beliebt';
         else if (popularRank === 3) badgeText = 'Beliebt';
 
-        // Stitch Card
-        html += '<div class="glass-card" style="border-radius:48px;overflow:hidden;border:1px solid rgba(255,255,255,0.2);transition:all 0.5s ease;' + (isSoldOut ? 'opacity:0.5;pointer-events:none;' : '') + '" onmouseover="this.style.boxShadow=\'0 12px 40px rgba(0,0,0,0.08)\'" onmouseout="this.style.boxShadow=\'none\'">';
-
-        // Bild -- oder, wenn keins hinterlegt ist, das Motiv der Kategorie
-        // statt der grauen Gabel.
-        html += '<div style="position:relative;height:192px;overflow:hidden;">';
-        html += gerichtBild(item, 'width:100%;height:100%;');
-        if (badgeText) {
-            html += '<div style="position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.9);-webkit-backdrop-filter: blur(12px);backdrop-filter:blur(12px);padding:4px 12px;border-radius:9999px;font-size:10px;font-weight:700;color:var(--ink-deep);letter-spacing:0.1em;text-transform:uppercase;">' + badgeText + '</div>';
-        }
-        html += '</div>';
-
-        // Content
-        html += '<div style="padding:20px;">';
-        // Name + Preis
-        html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">';
+        // ZEILE STATT KASTEN (24.12.2026). Vorher nahm jedes Gericht 385 px ein,
+        // die Haelfte davon das gezeichnete Motiv -- und Fotos fehlen fast immer.
+        // Zwei Gerichte je Handybildschirm, bei 140 Gerichten 70 Bildschirme.
+        // Jetzt: Text links, kleines Bild rechts, "+" darunter. Die ganze Zeile
+        // ist antippbar.
+        var _nurKarte = nurSpeisekarte(currentOrderRestaurant);
+        var _oeffnen = 'openItemOptions(\'' + item.id + '\', window._menuDisplayItems[' + idx + '])';
+        html += '<div class="glass-card kmi-gericht' + (isSoldOut ? ' ist-aus' : '') + (_nurKarte || isSoldOut ? '' : ' kann') + '"'
+            + (_nurKarte || isSoldOut ? '' : ' onclick="' + _oeffnen + '"') + '>';
+        html += '<div class="kmi-gericht-text">';
+        if (badgeText) html += '<span class="kmi-gericht-marke">' + badgeText + '</span>';
         // Name, dahinter der Info-Knopf und die Merkmal-Symbole.
         //
         // getMenuBadgeIcons gab es laengst -- aufgerufen wurde sie von
         // nirgendwo. Die Symbole waren gebaut und nie zu sehen, genau wie die
         // Allergene, die der Wirt im Dashboard eintraegt.
-        html += '<h3 style="font-family:Epilogue,sans-serif;font-size:18px;font-weight:700;line-height:1.2;color:var(--ink-deep);margin:0;">' + itemName
+        var _symbole = typeof getMenuBadgeIcons === 'function' ? getMenuBadgeIcons(item) : '';
+        html += '<h3>' + itemName
             + ' <button type="button" onclick="event.stopPropagation();openGerichtInfo(\'' + item.id + '\')"'
             + ' aria-label="Informationen über das Gericht" title="Zutaten, Allergene und Zusatzstoffe"'
             + ' style="background:none;border:none;padding:0 2px;cursor:pointer;vertical-align:middle;color:var(--text-secondary);">'
             + '<span class="material-symbols-outlined" style="font-size:17px;">info</span></button>'
-            + '<span style="display:inline-flex;gap:4px;vertical-align:middle;margin-left:2px;">'
-            + (typeof getMenuBadgeIcons === 'function' ? getMenuBadgeIcons(item) : '')
-            + '</span></h3>';
-        html += '<span class="kmi-preis" style="font-family:Epilogue,sans-serif;font-size:18px;font-weight:700;color:var(--kmi-preis,#735c00);white-space:nowrap;margin-left:8px;">' + pricePrefix + displayPrice.toFixed(2).replace('.', ',') + ' €</span>';
-        html += '</div>';
-        // Beschreibung
-        html += '<p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;line-height:1.625;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:Inter,sans-serif;" data-item-id="' + (item.id || '') + '">' + (_tr.description || item.description || '') + '</p>';
+            // Leer weglassen: ein leeres Kaestchen rutschte in die zweite Zeile.
+            + (_symbole ? '<span style="display:inline-flex;gap:4px;vertical-align:middle;margin-left:2px;">' + _symbole + '</span>' : '')
+            + '</h3>';
+        html += '<p data-item-id="' + (item.id || '') + '">' + (_tr.description || item.description || '') + '</p>';
+        html += '<span class="kmi-preis">' + pricePrefix + displayPrice.toFixed(2).replace('.', ',') + ' €</span>';
+        html += '</div><div class="kmi-gericht-bild">' + gerichtBild(item, 'width:100%;height:100%;');
         // Hinzufügen Button -- ausser der Betrieb zeigt nur seine Karte.
         //
         // Einen Knopf zu zeigen, der nachher im Nichts endet, waere
         // schlimmer als keiner: der Gast legt etwas in den Korb und
         // findet dann keine Bestellart. Deshalb gar nicht erst.
-        if (nurSpeisekarte(currentOrderRestaurant)) {
-            html += '<div style="width:100%;padding:11px;border-radius:48px;background:rgba(0,61,51,0.045);'
-                  + 'color:var(--text-secondary);font-family:Inter,sans-serif;font-size:13px;'
-                  + 'display:flex;align-items:center;justify-content:center;gap:7px;">'
-                  + '<span class="material-symbols-outlined" style="font-size:17px;">restaurant_menu</span>'
-                  + 'Nur zum Ansehen</div>';
-        } else {
-        html += '<button onclick="openItemOptions(\'' + item.id + '\', window._menuDisplayItems[' + idx + '])" style="width:100%;padding:12px;border-radius:48px;background:var(--marke-dunkel,#00251e);color:white;border:none;font-family:Epilogue,sans-serif;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s;" onmouseover="this.style.background=\'#003d33\'" onmouseout="this.style.background=\'#00251e\'" onmousedown="this.style.transform=\'scale(0.95)\'" onmouseup="this.style.transform=\'scale(1)\'">';
-        html += '<span class="material-symbols-outlined" style="font-size:18px;">add</span>';
-        html += 'Hinzufügen</button>';
+        if (!_nurKarte && !isSoldOut) {
+            html += '<button type="button" class="kmi-gericht-plus" aria-label="' + escapeHtml(itemName) + ' hinzufügen"'
+                + ' onclick="event.stopPropagation();' + _oeffnen + '" style="background:var(--marke-dunkel,#00251e);color:white;">'
+                + '<span class="material-symbols-outlined" aria-hidden="true">add</span></button>';
         }
         html += '</div></div>';
     });
