@@ -160,7 +160,7 @@ function tabelle(werte) {
     t('Bis vor Von -> Meldung, nichts geschickt', (await UU.knopf('wirt', 'speichern')) === false && !calls.length, '');
     antw = [[{ id: 'R1', features: ['abholung'] }]]; calls = [];
     t('Loeschen -> nur der Urlaubs-Eintrag faellt weg', (await UU.knopf('wirt', 'loeschen')) === true && JSON.parse(calls[0].body).features.join() === 'abholung', '');
-    t('Dashboard "Betrieb" nutzt dieselbe gepruefte Speicherung', /await urlaubSchreiben\(restId, newEntry\)/.test(fn('_patchVacation')) && !/'Prefer': 'return=minimal'/.test(fn('_patchVacation')), '');
+    t('Dashboard "Betrieb" nutzt dieselbe gepruefte Speicherung', /await urlaubSchreiben\(restId, newEntry, nurHeute\)/.test(fn('_patchVacation')) && !/'Prefer': 'return=minimal'/.test(fn('_patchVacation')), '');
 
     console.log('\n' + (ok === n ? 'Alle ' + n + ' Tests bestanden.' : (n - ok) + ' von ' + n + ' Tests FEHLGESCHLAGEN.'));
     process.exit(ok === n ? 0 : 1);

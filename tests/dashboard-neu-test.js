@@ -95,7 +95,7 @@ t('ohne Antwort: 4', B.bewOhneAntwort === 4, B.bewOhneAntwort);
 console.log('\n-- Seite --');
 t('die alte Ansicht ist ausgeblendet, nicht geloescht (Kennungen bleiben)', /#sectionDashboard \[data-kin-alt="1"\] \{ display: none !important; \}/.test(H) && /id="tableGrid"/.test(H) && /id="dashRevenue"/.test(H), '');
 t('der Schalter "Restaurant offen" (speicherte nur im Browser) ist nicht mehr zu sehen', /#kinDashSteuerSlot #dashSteuerung \.availability-control \{ display: none !important; \}/.test(H), '');
-t('"Heute geschlossen" fragt nach und nutzt die echten Betriebsferien', /kinConfirm\('Heute geschlossen\?/.test(fn('dashHeuteZu')) && /_patchVacation\('vacation:' \+ heute \+ ':' \+ heute\)/.test(fn('dashHeuteZu')), '');
+t('"Heute geschlossen" fragt nach und nutzt die echten Betriebsferien', /kinConfirm\('Heute geschlossen\?/.test(fn('dashHeuteZu')) && /_patchVacation\('vacation:' \+ heute \+ ':' \+ heute, true\)/.test(fn('dashHeuteZu')), '');
 t('"Ausverkauft" prueft, ob die Datenbank wirklich gespeichert hat', /return=representation/.test(fn('dashGerichtUmschalten')) && /keine Berechtigung/.test(fn('dashGerichtUmschalten')), '');
 t('Ladefehler -> Meldung mit "Nochmal versuchen", nicht leer', /Dashboard nicht geladen/.test(fn('dashLaden')) && /Nochmal versuchen/.test(fn('dashLaden')), '');
 t('updateDashboard zeichnet das neue Dashboard', /try \{ dashLaden\(\); \} catch \(e\)/.test(fn('updateDashboard')), '');

@@ -78,7 +78,7 @@ t('geprueft wird VOR dem Kassieren',
   && zweigA.indexOf('await preisCheck(order)') < zweigA.indexOf("'/v2/checkout/orders'"),
   'kassiert erst');
 t('stimmt der Preis nicht, wird gar nicht erst kassiert',
-  /return json\(422, \{ ok: false, error: 'Der Preis stimmt nicht/.test(fn), 'nimmt das Geld trotzdem');
+  /if \(pr && pr\.ok === false\) \{\s*return json\(422, \{ ok: false,/.test(zweigA), 'nimmt das Geld trotzdem');
 t('klemmt die Pruefung, verhindert das keine Zahlung -- wird aber vermerkt',
   /unpruefbar: e\.message/.test(fn) && /console\.warn\('\[paypal-zahlung\] Preis nicht pruefbar/.test(fn), 'still oder blockierend');
 
