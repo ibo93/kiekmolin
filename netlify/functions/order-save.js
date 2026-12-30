@@ -90,6 +90,7 @@ var preisPruefung = require('./lib/preis-pruefung');
 var WARTEZEIT = require('./lib/wartezeit');
 var ZAHLSPERRE = require('./lib/zahlsperre');
 var PORTIONEN = require('./lib/portionen');
+var GUTSCHEIN = require('./lib/gutschein');
 
 function kopf() {
     return { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY };
@@ -201,8 +202,10 @@ async function preisCheck(order) {
         daten.crossSells = ergebnisse[2] || [];
 
         if (order.coupon_code) {
-            daten.coupon = (await hol('coupons?code=eq.' + encodeURIComponent(order.coupon_code)
-                                      + '&select=code,type,value&limit=1').catch(function () { return []; }))[0] || null;
+            var g = await GUTSCHEIN.pruefen(hol, order);
+            if (g.klemmt) return { ok: true, unpruefbar: g.klemmt };
+            if (g.satz) return { ok: false, gutschein: g.satz, gruende: [g.satz] };
+            daten.coupon = g.coupon;
         }
     } catch (e) {
         return { ok: true, unpruefbar: e.message };
@@ -290,7 +293,8 @@ exports.handler = async function (event) {
                 body: JSON.stringify({
                     ok: false,
                     preis_abgelehnt: true,
-                    error: 'Der Preis dieser Bestellung stimmt nicht mit der Karte überein.',
+                    gutschein_abgelehnt: pruefung.gutschein || undefined,
+                    error: pruefung.gutschein || 'Der Preis dieser Bestellung stimmt nicht mit der Karte überein.',
                     gruende: pruefung.gruende,
                     mindestens: pruefung.mindestens,
                     gemeldet: pruefung.gemeldet
@@ -332,11 +336,13 @@ exports.handler = async function (event) {
         if (r.ok) {
             var id = (r.data && r.data[0] && r.data[0].id) || null;
             await kampagneEingeloest(order, id);
+            var gezaehlt = await GUTSCHEIN.zaehlen(SUPABASE_URL, KEY, order.coupon_code);
             return json(200, {
                 ok: true, id: id, track_token: (r.data && r.data[0] && r.data[0].track_token) || null, via: SERVICE_KEY ? 'service' : 'anon',
                 // Damit der Browser dem Gast nicht "wird gleich bestaetigt"
                 // zeigt, waehrend sie schon bestaetigt ist.
                 sofort_bestaetigt: !!zusage,
+                gutschein_gezaehlt: gezaehlt,
                 // false = Gast wollte einloesen, hat aber kein Guthaben
                 stempel_einloesen: order.stempel_einloesen === undefined ? undefined : !!order.stempel_einloesen,
                 minuten: (zusage && zusage.estimated_minutes) || null

@@ -28,6 +28,7 @@ var preisPruefung = require('./lib/preis-pruefung');
 var WARTEZEIT = require('./lib/wartezeit');
 var ZAHLSPERRE = require('./lib/zahlsperre');
 var PORTIONEN = require('./lib/portionen');
+var GUTSCHEIN = require('./lib/gutschein');
 
 var SUPABASE_URL = process.env.SUPABASE_URL || 'https://mvrgmbdokdzmumdyezha.supabase.co';
 var KEY = process.env.SUPABASE_SERVICE_KEY || '';
@@ -97,11 +98,11 @@ async function preisCheck(order) {
             hol('restaurants?id=eq.' + rid + '&select=id,delivery_fee,free_delivery_from,min_order_value&limit=1')
                 .catch(function () { return []; })
         ]);
-        var coupon = order.coupon_code
-            ? (await hol('coupons?code=eq.' + encodeURIComponent(order.coupon_code) + '&select=code,type,value&limit=1').catch(function () { return []; }))[0] || null
-            : null;
+        var g = await GUTSCHEIN.pruefen(hol, order);
+        if (g.klemmt) { console.warn('[paypal-zahlung]', g.klemmt); return { ok: true, unpruefbar: g.klemmt }; }
+        if (g.satz) return { ok: false, gutschein: g.satz, gruende: [g.satz] };
         return preisPruefung.pruefe(order, {
-            menuItems: teile[0], crossSells: teile[1], restaurant: (teile[2] || [])[0] || null, coupon: coupon
+            menuItems: teile[0], crossSells: teile[1], restaurant: (teile[2] || [])[0] || null, coupon: g.coupon
         });
     } catch (e) {
         // Klemmt das Nachschlagen, darf das keine Zahlung verhindern --
@@ -460,7 +461,7 @@ exports.handler = async function (event) {
             // wir nachher ablehnen muessen.
             var pr = await preisCheck(order);
             if (pr && pr.ok === false) {
-                return json(422, { ok: false, error: 'Der Preis stimmt nicht mit der Karte überein. Bitte die Seite neu laden.', gruende: pr.gruende || [] });
+                return json(422, { ok: false, gutschein_abgelehnt: pr.gutschein || undefined, error: pr.gutschein ? pr.gutschein + ' Es wurde nichts abgebucht.' : 'Der Preis stimmt nicht mit der Karte überein. Bitte die Seite neu laden.', gruende: pr.gruende || [] });
             }
 
             var zugang = await token(k);
@@ -608,6 +609,7 @@ exports.handler = async function (event) {
             // PORTIONEN: das Geld ist schon da -- abziehen, nicht ablehnen
             // (nie unter 0). Klemmt es, steht es im Protokoll.
             await PORTIONEN.buchen(SUPABASE_URL, KEY, order.restaurant_id, PORTIONEN.posten(nutz), 'erzwingen');
+            var gezaehlt = await GUTSCHEIN.zaehlen(SUPABASE_URL, KEY, order.coupon_code);
 
             var neu = (ins.data && ins.data[0]) || {};
             return json(200, {
@@ -616,6 +618,7 @@ exports.handler = async function (event) {
                 id: neu.id || null,
                 track_token: neu.track_token || null,
                 bezahlt: true,
+                gutschein_gezaehlt: gezaehlt,
                 preis_hinweis: preisHinweis
             });
         }

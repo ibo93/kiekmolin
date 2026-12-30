@@ -28773,24 +28773,24 @@ function andrangHtml(restaurant, kurz, extraKlasse) {
 }
 window.andrangHtml = andrangHtml;
 
+// Es duerfen MEHRERE Eintraege nebeneinander stehen: "heute zu" und die
+// geplanten Ferien. Gemeldet wird, was heute gilt, sonst was als Naechstes kommt.
 function getVacationInfo(restaurant) {
     try {
-        var feats = (restaurant && restaurant.features) || [];
-        for (var i = 0; i < feats.length; i++) {
-            var m = String(feats[i]).match(/^vacation:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/);
-            if (m) {
-                var from = m[1], to = m[2];
-                var today = new Date().toLocaleDateString('sv-SE');
-                if (to < today) return null; // Ferien vorbei -> ignorieren
-                return {
-                    from: from,
-                    to: to,
-                    active: today >= from && today <= to,
-                    coversDate: function (dateStr) { return dateStr >= from && dateStr <= to; },
-                    toNice: new Date(to + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })
-                };
-            }
-        }
+        var today = new Date().toLocaleDateString('sv-SE');
+        var alle = ((restaurant && restaurant.features) || []).map(function (f) {
+            return String(f).match(/^vacation:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2})$/);
+        }).filter(function (m) { return m && m[2] >= today; })   // Ferien vorbei -> ignorieren
+          .sort(function (a, b) { return a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : (a[2] > b[2] ? -1 : 1); });
+        if (!alle.length) return null;
+        var from = alle[0][1], to = alle[0][2];
+        return {
+            from: from,
+            to: to,
+            active: today >= from && today <= to,
+            coversDate: function (dateStr) { return alle.some(function (m) { return dateStr >= m[1] && dateStr <= m[2]; }); },
+            toNice: new Date(to + 'T12:00:00').toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })
+        };
     } catch (e) {}
     return null;
 }
@@ -30585,7 +30585,7 @@ function handleRealtimeOrder(payload) {
                 'confirmed': 'Deine Bestellung ist bestätigt!',
                 'preparing': 'Dein Essen wird zubereitet...',
                 'ready': order.order_type === 'dine_in' ? 'Dein Essen wird serviert!' : (order.order_type === 'delivery' ? 'Dein Essen ist fertig und wird gleich geliefert!' : 'Dein Essen ist fertig zur Abholung!'),
-                'out_for_delivery': 'Dein Essen ist unterwegs – in ca. 10–15 Min. bei dir!',
+                'out_for_delivery': 'Dein Essen ist unterwegs zu dir!',
                 'delivered': 'Guten Appetit! Bestellung abgeschlossen.',
                 'cancelled': 'Bestellung wurde leider storniert.'
             };
@@ -35771,14 +35771,23 @@ function urlaubFelderZeigen(features, vorsilbe) {
         : (heute >= m[1] ? 'JETZT im Urlaub: Gäste sehen „Betriebsferien bis ' + schoen(m[2]) + '“.'
         : 'Geplant: ' + schoen(m[1]) + ' bis ' + schoen(m[2]) + '. Bis dahin läuft alles normal.');
 }
-async function urlaubSchreiben(restId, eintrag) {
+// nurHeute: "Heute geschlossen" und "Wieder öffnen". Bis 31.12.2026 loeschten
+// beide auch die GEPLANTEN Ferien, ohne es zu sagen.
+async function urlaubSchreiben(restId, eintrag, nurHeute) {
     var res = await sbRead(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + encodeURIComponent(restId) + '&select=features', {
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken() }
     });
     var data = await res.json();
     if (!Array.isArray(data) || !data[0]) throw new Error('Restaurant nicht lesbar');
-    var features = (data[0].features || []).filter(function (f) { return String(f).indexOf('vacation:') !== 0; });
-    if (eintrag) features.push(eintrag);
+    var _heute = new Date().toLocaleDateString('sv-SE'), _schonZu = false;
+    var features = (data[0].features || []).filter(function (f) {
+        if (String(f).indexOf('vacation:') !== 0) return true;
+        if (!nurHeute) return false;
+        var z = String(f).split(':'), giltHeute = z[1] <= _heute && z[2] >= _heute;
+        if (giltHeute) _schonZu = true;
+        return eintrag ? z[2] >= _heute : !giltHeute;
+    });
+    if (eintrag && !_schonZu) features.push(eintrag);
     var upd = await fetch(SUPABASE_URL + '/rest/v1/restaurants?id=eq.' + encodeURIComponent(restId) + '&select=id,features', {
         method: 'PATCH',
         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken(), 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
@@ -41146,12 +41155,15 @@ async function loadDashboardStats() {
 }
 
 // Auto-Refresh: Dashboard alle 30 Sekunden aktualisieren
-setInterval(() => {
-    if (document.getElementById('dashboardView')?.classList.contains('active') || 
-        document.querySelector('.dash-section.active')) {
-        loadDashboardStats();
-    }
-}, 30000);
+// NUR, wenn jemand das Dashboard ansieht. Vorher reichte ".dash-section.active"
+// irgendwo im Dokument -- die gibt es immer, also fragte jeder GAST alle 30
+// Sekunden acht Tabellen fuer ein Dashboard ab, das er nie sieht (31.12.2026).
+function dashboardWirdAngesehen() {
+    if (document.hidden) return false;
+    var d = document.getElementById('dashboardView');
+    return !!(d && d.getClientRects().length);
+}
+setInterval(() => { if (dashboardWirdAngesehen()) loadDashboardStats(); }, 30000);
 
 function renderReservationsPreview() {
     const container = document.getElementById('reservationsPreview');
@@ -41828,14 +41840,14 @@ document.addEventListener('click', function (e) {
     eroeffnungSpeichern(d);
 });
 
-async function _patchVacation(newEntry) {
+async function _patchVacation(newEntry, nurHeute) {
     var restId = getControlRestaurantId();
     if (!restId) { showToast('Kein Restaurant gefunden', 'error'); return; }
     try {
         // Vorher mit return=minimal: 0 geaenderte Zeilen (keine Berechtigung)
         // meldeten trotzdem "gespeichert". urlaubSchreiben prueft die Antwort.
-        await urlaubSchreiben(restId, newEntry);
-        showToast(newEntry ? 'Betriebsferien gespeichert – Gäste sehen jetzt den Hinweis' : 'Betriebsferien gelöscht', 'success');
+        await urlaubSchreiben(restId, newEntry, nurHeute);
+        showToast(nurHeute ? (newEntry ? 'Heute geschlossen – Gäste sehen es jetzt' : 'Wieder offen') : newEntry ? 'Betriebsferien gespeichert – Gäste sehen jetzt den Hinweis' : 'Betriebsferien gelöscht', 'success');
     } catch (err) {
         showToast('Fehler beim Speichern: ' + err.message, 'error');
     }
@@ -46670,7 +46682,25 @@ function addNotification(type, icon, iconClass, title, text) {
 // ==================== AUTO-REFRESH ====================
 let previousFreeTables = {};
 
+// BREMSE (30.12.2026): rund 60.000 Tisch-Abfragen am Tag, gemessen. Alle 30
+// Sekunden wurde die ganze Liste neu gezeichnet und jede Karte fragte ihre
+// freien Zeiten neu ab -- auch im Hintergrund und waehrend der Wirt im
+// Dashboard war. Jetzt nur, wenn ein Gast hinschaut, und neu gezeichnet wird
+// nur bei echter Aenderung oder alle 5 Minuten ("offen bis" altert ja).
+var LISTE_ALTERT_NACH = 5 * 60000;
+var _listeStand = '', _listeGezeichnet = Date.now(), _listeGefragt = 0;
+function gastSiehtListe() {
+    if (document.hidden) return false;
+    var l = document.getElementById('restaurantList');
+    return !!(l && l.getClientRects().length);
+}
+document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - _listeGefragt > 60000) autoRefreshRestaurants();
+});
+
 async function autoRefreshRestaurants() {
+    if (!gastSiehtListe()) return;
+    _listeGefragt = Date.now();
     try {
         // Echte Tisch-Daten aus Supabase laden
         var res = await fetch(SUPABASE_URL + '/rest/v1/restaurant_tables?select=restaurant_id,status', {
@@ -46704,6 +46734,9 @@ async function autoRefreshRestaurants() {
         });
 
         // UI aktualisieren
+        var stand = JSON.stringify([counts, totals]);
+        if (stand === _listeStand && Date.now() - _listeGezeichnet < LISTE_ALTERT_NACH) return;
+        _listeStand = stand; _listeGezeichnet = Date.now();
         renderRestaurants();
         try { updateMapMarkers(); } catch(e) {}
     } catch(e) {}
@@ -57426,7 +57459,7 @@ document.addEventListener('error', function(e) {
                         <label class="checkout-floating-label" for="checkoutZip">PLZ</label>
                     </div>
                     <div style="position:relative;">
-                        <input type="text" class="checkout-input-glass" id="checkoutCity" placeholder=" " value="Greetsiel" style="background:rgba(255,255,255,0.9);-webkit-backdrop-filter: blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(0,61,51,0.1);border-radius:9999px;width:100%;padding:16px 16px 12px;font-size:14px;color:var(--ink-strong);box-sizing:border-box;outline:none;font-family:Inter,sans-serif;">
+                        <input type="text" class="checkout-input-glass" id="checkoutCity" placeholder=" " style="background:rgba(255,255,255,0.9);-webkit-backdrop-filter: blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(0,61,51,0.1);border-radius:9999px;width:100%;padding:16px 16px 12px;font-size:14px;color:var(--ink-strong);box-sizing:border-box;outline:none;font-family:Inter,sans-serif;">
                         <label class="checkout-floating-label" for="checkoutCity" style="top:-10px;font-size:10px;color:rgba(0,61,51,0.6);">Ort</label>
                     </div>
                     <!-- Lieferhinweis full-width -->
@@ -57580,7 +57613,7 @@ document.addEventListener('error', function(e) {
                     <input type="checkbox" id="checkoutPushNotifications" checked style="width:18px;height:18px;accent-color:var(--ink-strong);">
                     <span style="font-size:13px;color:var(--ink-strong);">Status-Updates per Push-Benachrichtigung</span>
                 </label>
-                <p style="font-size:11px;color:var(--text-secondary);margin-top:8px;margin-left:30px;">Sie werden benachrichtigt, wenn Ihre Bestellung in Zubereitung ist und zur Abholung/Lieferung bereit ist.</p>
+                <p style="font-size:11px;color:var(--text-secondary);margin-top:8px;margin-left:30px;">Wir sagen dir Bescheid, sobald deine Bestellung in Arbeit und wenn sie fertig ist.</p>
             </section>
 
             <!-- AGB -->
@@ -58904,7 +58937,7 @@ document.getElementById('saveMenuItemBtn').addEventListener('click', async funct
                             <span class="material-symbols-outlined" style="font-size:18px;color:#16a34a;font-variation-settings:'FILL' 1;">local_shipping</span>
                         </div>
                         <div style="text-align:left;">
-                            <div style="font-family:'Epilogue',sans-serif;font-weight:700;font-size:14px;color:var(--ink-strong);">Lieferung unterwegs</div>
+                            <div style="font-family:'Epilogue',sans-serif;font-weight:700;font-size:14px;color:var(--ink-strong);">Lieferung</div>
                             <div style="font-size:10px;color:rgba(0,61,51,0.6);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">Voraussichtliche Lieferzeit</div>
                         </div>
                     </div>
@@ -58928,7 +58961,7 @@ document.getElementById('saveMenuItemBtn').addEventListener('click', async funct
                         <span class="material-symbols-outlined" style="font-size:18px;color:#735c00;font-variation-settings:'FILL' 1;">takeout_dining</span>
                     </div>
                     <div style="text-align:left;">
-                        <div style="font-family:'Epilogue',sans-serif;font-weight:700;font-size:14px;color:var(--ink-strong);">Bereit zur Abholung</div>
+                        <div style="font-family:'Epilogue',sans-serif;font-weight:700;font-size:14px;color:var(--ink-strong);">Abholung</div>
                         <div style="font-size:10px;color:rgba(0,61,51,0.6);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">Voraussichtliche Abholzeit</div>
                     </div>
                 </div>
@@ -64339,6 +64372,13 @@ function openCheckout() {
             var saved = localStorage.getItem(fields[fieldId]);
             if (el && saved && !el.value) el.value = saved;
         });
+        // ORT: hier stand fest "Greetsiel" im Feld, bei JEDEM Lokal -- und weil das
+        // Feld damit nie leer war, wurde auch der gemerkte Ort nie eingesetzt.
+        // Jetzt: gemerkter Ort, sonst der Ort des Lokals als Vorschlag.
+        var _ort = document.getElementById('checkoutCity');
+        if (_ort && (!_ort.value || _ort.value === _ort.dataset.vorschlag)) {
+            _ort.value = _ort.dataset.vorschlag = (currentOrderRestaurant && currentOrderRestaurant.city) || '';
+        }
     } catch(e) {}
 
     // Bestellübersicht rendern (Stitch)
@@ -65498,6 +65538,7 @@ async function submitOrder() {
                     _portionenAbgelehnt = _srvj;
                 } else if (_srv.ok && _srvj && _srvj.ok) {
                     _orderRes = { ok: true, data: _srvj.id ? [{ id: _srvj.id, track_token: _srvj.track_token }] : null };
+                    if (_srvj.gutschein_gezaehlt && activeCoupon) activeCoupon._gezaehlt = true;
                     // Server sagt: kein Guthaben -> nicht als eingeloest anzeigen
                     if (_srvj.stempel_einloesen === false) _stempelEingeloest = false;
                     // Hat der Server die Bestellung gleich bestaetigt, muss
@@ -65541,7 +65582,11 @@ async function submitOrder() {
             // Kein Notweg, kein zweiter Versuch. Der haeufigste ehrliche Grund
             // dafuer: der Wirt hat einen Preis geaendert, waehrend die Seite
             // offen stand. Deshalb der Hinweis aufs Neuladen.
-            showToast('Die Preise haben sich geändert. Bitte lade die Seite neu.', 'error');
+            if (_preisAbgelehnt.gutschein_abgelehnt) {
+                // Nicht "Preise geaendert": der Gast soll wissen, woran es liegt.
+                removeCoupon();
+                showToast(_preisAbgelehnt.gutschein_abgelehnt + ' Wir haben ihn entfernt, bitte schau auf die neue Summe und bestelle nochmal.', 'error');
+            } else showToast('Die Preise haben sich geändert. Bitte lade die Seite neu.', 'error');
             console.warn('Preis abgelehnt:', _preisAbgelehnt.gruende);
             // Knopf wieder freigeben, sonst steht der Gast vor einem toten
             // "Bestellung wird verarbeitet..." und kommt nicht mehr weiter.
@@ -65584,7 +65629,8 @@ async function submitOrder() {
             // gespeichert. (Früher zählte schon das blosse Eintippen des
             // Codes im Warenkorb hoch.)
             try {
-                if (activeCoupon && activeCoupon.id) {
+                // Normal zaehlt der Server. Hier nur, wenn die Bestellung ueber den Notweg lief.
+                if (activeCoupon && activeCoupon.id && !activeCoupon._gezaehlt && !_ppcFertig) {
                     fetch(SUPABASE_URL + '/rest/v1/coupons?id=eq.' + encodeURIComponent(activeCoupon.id), {
                         method: 'PATCH',
                         headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken(), 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
@@ -66226,7 +66272,7 @@ function updateOrderTrackerUI(status, estimatedMinutes, trackOrderType) {
         'confirmed': '<span class="ki"><span class="material-symbols-outlined" style="font-size:24px;color:#16a34a;">check</span></span> Bestellung bestätigt',
         'preparing': '<span class="ki"><span class="material-symbols-outlined" style="font-size:18px;">person</span></span> Wird jetzt frisch zubereitet!',
         'ready': '<span class="ki"><span class="material-symbols-outlined" style="font-size:18px;">notifications</span></span> Dein Essen ist FERTIG!',
-        'out_for_delivery': '<span class="ki"><span class="material-symbols-outlined" style="font-size:18px;">laptop</span></span> Dein Essen ist unterwegs – in ca. 10–15 Min. bei dir!',
+        'out_for_delivery': '<span class="ki"><span class="material-symbols-outlined" style="font-size:18px;">laptop</span></span> Dein Essen ist unterwegs zu dir!',
         'picked_up': '<span class="ki"><span class="material-symbols-outlined" style="font-size:24px;color:#16a34a;">check</span></span> Wurde abgeholt – Guten Appetit!',
         'delivered': '<span class="ki"><span class="material-symbols-outlined" style="font-size:24px;">auto_fix_high</span></span> Geliefert – Guten Appetit!',
         'completed': '<span class="ki"><span class="material-symbols-outlined" style="font-size:24px;">auto_fix_high</span></span> Abgeschlossen',
@@ -69450,7 +69496,7 @@ async function gastStandAus(art) {
 }
 async function gastStandFerienEnde() {
     if (!await kinConfirm('Wieder öffnen?\n\nGäste können sofort wieder bestellen und reservieren.')) return;
-    await clearVacation();
+    await _patchVacation(null, true);
     dashLaden();
 }
 function gastStandSperrung() {
@@ -69681,7 +69727,7 @@ window.dashKasse = dashKasse;
 async function dashHeuteZu() {
     var heute = todayStrLocal();
     if (!await kinConfirm('Heute geschlossen?\n\nGäste sehen „heute geschlossen“ und können heute nicht bestellen oder reservieren. Morgen ist automatisch wieder offen.')) return;
-    await _patchVacation('vacation:' + heute + ':' + heute);
+    await _patchVacation('vacation:' + heute + ':' + heute, true);
     dashLaden();
 }
 window.dashHeuteZu = dashHeuteZu;
@@ -72001,7 +72047,8 @@ function startPrinterStatusPolling() {
     if (_printerStatusTimer) return;
     refreshPrinterStatus();
     // alle 15 Sek auffrischen (Drucker pollt typisch 5-15 Sek)
-    _printerStatusTimer = setInterval(refreshPrinterStatus, 15000);
+    // Reine Anzeige (Ampel, Hinweis) -- nur, wenn sie jemand sehen kann.
+    _printerStatusTimer = setInterval(function () { if (dashboardWirdAngesehen()) refreshPrinterStatus(); }, 15000);
 }
 
 function stopPrinterStatusPolling() {
@@ -80014,7 +80061,7 @@ function getOrderStatusInfo(status, minutes, oType) {
         'confirmed': { icon:'', svgIcon:svgCheck, text:'Bestätigt!', sub: minutes ? 'In ca. ' + minutes + ' Min. fertig' : '', bg:'var(--bg-card)', color:'#1a5f4a' },
         'preparing': { icon:'', svgIcon:svgChef, text:'Wird zubereitet', sub: minutes ? 'Noch ca. ' + minutes + ' Min.' : '', bg:'var(--bg-card)', color:'#92400e' },
         'ready': { icon:'', svgIcon:svgBell, text:'Dein Essen ist fertig!', sub: oType === 'delivery' ? 'Wird gleich zu dir geliefert' : (oType === 'dine_in' ? 'Wird an deinen Tisch gebracht' : 'Du kannst es jetzt abholen'), bg:'var(--bg-card)', color:'#16a34a' },
-        'out_for_delivery': { icon:'', svgIcon:svgTruck, text:'Dein Essen ist unterwegs!', sub:'In ca. 10–15 Min. bei dir', bg:'var(--bg-card)', color:'#1e40af' },
+        'out_for_delivery': { icon:'', svgIcon:svgTruck, text:'Dein Essen ist unterwegs!', sub:'Gleich bei dir', bg:'var(--bg-card)', color:'#1e40af' },
         'picked_up': { icon:'', svgIcon:svgCheck, text:'Abgeholt', sub:'Guten Appetit!', bg:'var(--bg-card)', color:'var(--text-secondary)' },
         'delivered': { icon:'', svgIcon:svgCheck, text:'Geliefert', sub:'Guten Appetit!', bg:'var(--bg-card)', color:'var(--text-secondary)' },
         'completed': { icon:'', svgIcon:svgCheck, text:'Abgeschlossen', sub:'', bg:'var(--bg-card)', color:'var(--text-secondary)' },
@@ -89805,19 +89852,11 @@ async function applyCoupon() {
         return;
     }
 
-    // 2. Hardcoded Welcome-Coupon
-    if (code === 'WILLKOMMEN10' || code === 'KIEKMOLIN10') {
-        activeCoupon = { code: code, type: 'percent', value: 10, min_order: 15 };
-        var subtotal2 = orderCart.reduce(function(s, i) { return s + i.total_price; }, 0);
-        if (subtotal2 < 15) {
-            showCouponStatus('Mindestbestellwert: ' + formatPrice(15), '#ef4444'); activeCoupon = null; return;
-        }
-        showCouponStatus(code + ' eingeloest! 10% Rabatt', '#16a34a');
-        updateCheckoutTotals();
-        return;
-    }
+    // Hier standen zwei fest eingebaute Codes mit 10 % fuer jedes Lokal. Der
+    // Server kannte sie nicht: der Gast las "eingelöst", und danach wurde die
+    // Bestellung abgelehnt. Ein Code gilt nur, wenn er in der Datenbank steht.
 
-    // 3. Supabase: coupons Tabelle abfragen (falls vorhanden)
+    // 2. Supabase: coupons Tabelle abfragen (falls vorhanden)
     try {
         var res = await fetch(SUPABASE_URL + '/rest/v1/coupons?code=eq.' + code + '&is_active=eq.true&select=*', {
             headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + kmiToken() }

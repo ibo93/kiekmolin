@@ -56,6 +56,7 @@ async function sbGet(path) {
     if (!res.ok) { var t = await res.text(); var e = new Error('Supabase GET ' + res.status + ': ' + t.slice(0, 200)); e.status = res.status; e.body = t; throw e; }
     return res.json();
 }
+var _stempel = {};   // letzter Kassen-Stempel je Lokal, lebt mit der warmen Function
 async function sbPatch(path, body) {
     var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
         method: 'PATCH',
@@ -262,10 +263,14 @@ exports.handler = async function (event) {
     // Lebenszeichen der Kasse stempeln -> Dashboard-Ampel "Kasse online/offline".
     // Darf die Antwort nicht kaputt machen: Spalte pos_last_poll_at ist optional,
     // sbPatch liefert bei fehlender Spalte nur false (kein throw).
-    try {
-        await sbPatch('restaurants?id=eq.' + encodeURIComponent(restaurant),
-            { pos_last_poll_at: new Date().toISOString() });
-    } catch (e) {}
+    // Hoechstens einmal je Minute: die Kasse fragt alle paar Sekunden, und das
+    // waren ueber 9.000 Schreibvorgaenge am Tag. Die Ampel rechnet in Minuten.
+    if (Date.now() - (_stempel[restaurant] || 0) > 60000) {
+        try {
+            if (await sbPatch('restaurants?id=eq.' + encodeURIComponent(restaurant),
+                { pos_last_poll_at: new Date().toISOString() })) _stempel[restaurant] = Date.now();
+        } catch (e) {}
+    }
 
     try {
         if (action === 'getneworders') {

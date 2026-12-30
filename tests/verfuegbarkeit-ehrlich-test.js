@@ -27,7 +27,9 @@ var sb = {
   generateReservationSlots: function () { return ['23:00', '23:30']; },   // spaet: nie "vergangen"
   sbRead: function () { if (lage.tische === 'kaputt') return Promise.reject(new Error('500')); return antwort(lage.tische); },
   fetch: function () { return lage.belegung === 'kaputt' ? antwort({ ok: false }, false) : antwort({ ok: true, belegung: lage.belegung }); },
-  encodeURIComponent: encodeURIComponent, parseInt: parseInt, Array: Array, Date: Date, Promise: Promise, Error: Error, Math: Math
+  encodeURIComponent: encodeURIComponent, parseInt: parseInt, Array: Array,
+  // feste Uhrzeit: mit der echten Uhr war der Test jede Nacht ab 23 Uhr rot
+  Date: class extends Date { constructor(a) { if (arguments.length) super(a); else super('2026-10-07T12:00:00'); } }, Promise: Promise, Error: Error, Math: Math
 };
 vm.createContext(sb);
 vm.runInContext(fn('belegungHolen') + '\n' + fn('getTableAvailabilityByTime'), sb);
